@@ -18,6 +18,15 @@ enum PrayerTimesCalculator {
         var parameters = CalculationMethod.ummAlQura.params
         parameters.madhab = .shafi
 
+        // Umm al-Qura uses a 120-minute Isha interval during Ramadan.
+        // Adhan's Umm al-Qura preset uses 90 minutes, so add 30 minutes
+        // to Isha for dates that fall in the Hijri month of Ramadan.
+        var hijriCalendar = Calendar(identifier: .islamicUmmAlQura)
+        hijriCalendar.timeZone = .current
+        if hijriCalendar.component(.month, from: date) == 9 {
+            parameters.adjustments.isha = 30
+        }
+
         guard let times = PrayerTimes(
             coordinates: coordinates,
             date: dateComponents,
