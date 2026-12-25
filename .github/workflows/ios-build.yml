@@ -1,4 +1,4 @@
-name: iOS Build
+name: Native iOS Build
 
 on:
   push:
@@ -13,20 +13,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
       - name: Install XcodeGen
         run: brew install xcodegen
-
-      - name: Generate Xcode project
+      - name: Generate native Xcode project
         run: xcodegen generate
-
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project Mushafi.xcodeproj -scheme Mushafi
-
-      - name: Build iOS Simulator app
+      - name: Build for iPhone simulator
         run: |
           xcodebuild \
             -project Mushafi.xcodeproj \
@@ -35,12 +30,32 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath build/Simulator \
             build
-
+      - name: Build native iPhone app (unsigned)
+        run: |
+          xcodebuild \
+            -project Mushafi.xcodeproj \
+            -scheme Mushafi \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build/Device \
+            build
+          mkdir -p build/ipa/Payload
+          cp -R build/Device/Build/Products/Release-iphoneos/Mushafi.app build/ipa/Payload/
+          cd build/ipa
+          zip -r Mushafi-unsigned.ipa Payload
+      - name: Upload iPhone app (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mushafi-iPhone-unsigned
+          path: build/ipa/Mushafi-unsigned.ipa
+          if-no-files-found: error
       - name: Upload simulator app
         uses: actions/upload-artifact@v4
         with:
           name: Mushafi-iOS-Simulator
-          path: build/DerivedData/Build/Products/Debug-iphonesimulator/Mushafi.app
+          path: build/Simulator/Build/Products/Debug-iphonesimulator/Mushafi.app
           if-no-files-found: error
