@@ -36,7 +36,7 @@ struct PrayerTimesView: View {
                     Text("مواقيت الصلاة").font(.title2.bold())
                     Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "ar"))))
                         .font(.subheadline).foregroundStyle(.secondary)
-                    Text(currentPlaceName).font(.headline).foregroundStyle(MushafiTheme.forest)
+                    Text(currentPlaceName).font(.headline).foregroundStyle(MushafiTheme.gold)
                     if let coordinate {
                         Text(String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude))
                             .font(.caption2.monospaced()).foregroundStyle(.tertiary)
@@ -75,7 +75,7 @@ struct PrayerTimesView: View {
                 let cities = ["الطائف", "مكة المكرمة", "جدة", "المدينة المنورة", "الرياض", "الدمام"]
                 ForEach(cities, id: \.self) { city in
                     Button(city) { chooseOfflineCity(city) }
-                        .foregroundStyle(MushafiTheme.forest)
+                        .foregroundStyle(MushafiTheme.gold)
                 }
             }
 
@@ -93,7 +93,7 @@ struct PrayerTimesView: View {
                         HStack {
                             Text(prayer.date.formatted(date: .omitted, time: .shortened))
                                 .font(.system(.body, design: .rounded).monospacedDigit())
-                                .foregroundStyle(MushafiTheme.forest)
+                                .foregroundStyle(MushafiTheme.gold)
                             Spacer()
                             Text(prayer.title).font(.headline)
                         }.padding(.vertical, 4)
