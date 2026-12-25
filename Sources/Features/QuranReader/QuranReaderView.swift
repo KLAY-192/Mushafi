@@ -255,36 +255,22 @@ private struct SurahReaderView: View {
 
     private func verseCard(number: Int, text: String) -> some View {
         let saved = UserDefaults.standard.bool(forKey: memorizedKey(number))
-        return VStack(alignment: .trailing, spacing: 12) {
-            Text(text)
-                .font(.system(size: 25, weight: .regular, design: .serif))
-                .lineSpacing(12)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .foregroundStyle(.primary)
-            HStack {
-                Button {
-                    UserDefaults.standard.set(!saved, forKey: memorizedKey(number))
-                    lastSurah = surah.number
-                    lastAyah = number
-                    refreshToken = UUID()
-                } label: {
-                    Label(saved ? "تم الحفظ" : "علّمتها للحفظ",
-                          systemImage: saved ? "checkmark.circle.fill" : "bookmark")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(saved ? MushafiTheme.forest : .secondary)
-                }
-                Spacer()
-                Text("﴿\(number)﴾")
-                    .font(.system(.caption, design: .serif).weight(.semibold))
-                    .foregroundStyle(MushafiTheme.gold)
-                    .padding(7)
-                    .background(MushafiTheme.gold.opacity(0.22), in: Circle())
+        return Text("\(text)  ﴿\(number)﴾")
+            .font(.system(size: 25, weight: .regular, design: .serif))
+            .lineSpacing(13)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(saved ? MushafiTheme.forest : MushafiTheme.ink)
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                UserDefaults.standard.set(!saved, forKey: memorizedKey(number))
+                lastSurah = surah.number
+                lastAyah = number
+                refreshToken = UUID()
             }
-        }
-        .padding(16)
-        .background(MushafiTheme.surface, in: RoundedRectangle(cornerRadius: 16))
-        .id(refreshToken)
+            .accessibilityHint(saved ? "اضغط مرتين لإلغاء الحفظ" : "اضغط مرتين لحفظ الآية")
+            .id(refreshToken)
     }
 
     private func memorizedKey(_ number: Int) -> String {
