@@ -43,6 +43,6 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        errorMessage = "تعذر تحديد الموقع. تحقق من اتصالك وإذن الموقع ثم أعد المحاولة."
+        errorMessage = "تعذر تحديد الموقع. تحقق من تفعيل خدمات الموقع وإذن التطبيق ثم أعد المحاولة."
     }
 }
