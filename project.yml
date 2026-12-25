@@ -23,7 +23,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: مصحفي
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.reference
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: نستخدم موقعك لحساب مواقيت الصلاة بدقة لمدينتك.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: نستخدم موقعك لتحديد اتجاه القبلة وحساب مواقيت الصلاة لمدينتك.
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
