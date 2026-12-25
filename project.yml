@@ -1,0 +1,35 @@
+name: Mushafi
+options:
+  bundleIdPrefix: com.klay192
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  Adhan:
+    url: https://github.com/batoulapps/adhan-swift.git
+    from: 1.5.0
+targets:
+  Mushafi:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.klay192.mushafi
+        PRODUCT_NAME: Mushafi
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: مصحفي
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.reference
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: نستخدم موقعك لحساب مواقيت الصلاة بدقة لمدينتك.
+        INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - package: Adhan
+        product: Adhan
+    scheme:
+      testTargets: []
