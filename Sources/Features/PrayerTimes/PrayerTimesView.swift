@@ -1,6 +1,5 @@
 import SwiftUI
 import CoreLocation
-import SwiftUI
 
 struct PrayerTimesView: View {
     @Environment(\.scenePhase) private var scenePhase
