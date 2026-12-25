@@ -30,7 +30,6 @@ targets:
         CODE_SIGN_STYLE: Automatic
     resources:
       - path: Resources/Quran
-      - path: Sources/Assets.xcassets
     dependencies:
       - package: Adhan
         product: Adhan
