@@ -134,6 +134,11 @@ private val dhikrGroups = linkedMapOf(
 private fun AzkarScreen(modifier: Modifier = Modifier) {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("mushafi_azkar", android.content.Context.MODE_PRIVATE) }
+ val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+ if (prefs.getString("last_reset", "") != today) {
+  dhikrGroups.values.flatten().forEach { prefs.edit().remove(it.id).apply() }
+  prefs.edit().putString("last_reset", today).apply()
+ }
  var group by remember { mutableStateOf("الصباح") }
  val list = dhikrGroups[group] ?: emptyList()
  var index by remember(group) { mutableIntStateOf(list.indexOfFirst { prefs.getInt(it.id,0) < it.repeat }.let { if (it < 0) list.size else it }) }
