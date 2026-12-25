@@ -61,6 +61,13 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(\.layoutDirection, .rightToLeft)
+        .task {
+            let defaults = UserDefaults.standard
+            guard defaults.bool(forKey: "mushafi.prayer.hasLocation") else { return }
+            let latitude = defaults.double(forKey: "mushafi.prayer.latitude")
+            let longitude = defaults.double(forKey: "mushafi.prayer.longitude")
+            await PrayerNotificationManager.refreshIfAuthorized(latitude: latitude, longitude: longitude)
+        }
     }
 
     private var header: some View {
