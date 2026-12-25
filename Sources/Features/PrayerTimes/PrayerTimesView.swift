@@ -1,7 +1,9 @@
 import SwiftUI
 import CoreLocation
+import SwiftUI
 
 struct PrayerTimesView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var locationManager = LocationManager()
     @AppStorage("mushafi.prayer.latitude") private var savedLatitude = 0.0
     @AppStorage("mushafi.prayer.longitude") private var savedLongitude = 0.0
@@ -129,6 +131,21 @@ struct PrayerTimesView: View {
                 statusMessage = "تم تحميل آخر مدينة محفوظة؛ الحساب متاح دون إنترنت."
             }
             locationManager.requestLocation()
+        }
+        .onChange(of: scenePhase) { phase in
+            guard phase == .active else { return }
+            refreshPrayerTimes()
+            if let coordinate {
+                Task {
+                    await PrayerNotificationManager.refreshIfAuthorized(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                }
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                refreshPrayerTimes()
+                try? await Task.sleep(for: .seconds(60))
+            }
         }
         .onChange(of: locationManager.location) { location in
             guard let location, selectedCoordinate == nil else { return }
