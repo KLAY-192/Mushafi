@@ -7,6 +7,8 @@ struct PrayerTimesView: View {
     @AppStorage("mushafi.prayer.longitude") private var savedLongitude = 0.0
     @AppStorage("mushafi.prayer.city") private var savedCity = ""
     @AppStorage("mushafi.prayer.hasLocation") private var hasSavedLocation = false
+    @AppStorage("mushafi.prayer.alertMode") private var alertMode = "normal"
+    @AppStorage("mushafi.prayer.reciter") private var selectedReciter = "mishary"
 
     @State private var prayerTimes: [PrayerTimeItem] = []
     @State private var statusMessage: String?
@@ -103,7 +105,7 @@ struct PrayerTimesView: View {
                 Button { Task { await enableNotifications() } } label: {
                     HStack {
                         if isScheduling { ProgressView().padding(.leading, 6) }
-                        Label("تفعيل تنبيهات الصلاة للأيام السبعة القادمة", systemImage: "bell.badge")
+                        Label("تفعيل تنبيهات الصلاة للأيام القادمة", systemImage: "bell.badge")
                     }.frame(maxWidth: .infinity)
                 }.disabled(coordinate == nil || isScheduling)
             }
