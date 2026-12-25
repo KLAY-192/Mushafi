@@ -181,6 +181,7 @@ private fun AzkarScreen(modifier: Modifier = Modifier) {
  }
 }
 
+@Composable
 private fun SimpleScreen(title: String, subtitle: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().background(Black).padding(24.dp), horizontalAlignment = Alignment.End) {
         Text(title, color = GoldLight, fontSize = 28.sp, fontWeight = FontWeight.Bold)
