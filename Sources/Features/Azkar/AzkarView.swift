@@ -91,7 +91,7 @@ struct AzkarView: View {
                 Spacer()
                 Text("\(count) / \(item.repetitions)")
                     .font(.system(.subheadline, design: .rounded).monospacedDigit().weight(.semibold))
-                    .foregroundStyle(count >= item.repetitions ? MushafiTheme.forest : MushafiTheme.gold)
+                    .foregroundStyle(count >= item.repetitions ? MushafiTheme.goldLight : MushafiTheme.gold)
             }
 
             Button {
@@ -108,12 +108,12 @@ struct AzkarView: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(count >= item.repetitions ? MushafiTheme.forest : MushafiTheme.gold, in: RoundedRectangle(cornerRadius: 14))
+                .background(MushafiTheme.gold, in: RoundedRectangle(cornerRadius: 14))
             }
             .disabled(count >= item.repetitions)
         }
         .padding(18)
-        .background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .background(MushafiTheme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func resetIfNewDay() {
