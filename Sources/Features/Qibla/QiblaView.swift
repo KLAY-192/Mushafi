@@ -86,7 +86,7 @@ struct QiblaView: View {
         VStack(spacing: 26) {
             VStack(spacing: 8) {
                 Text("اتجاه القبلة").font(.title2.bold()).foregroundStyle(MushafiTheme.goldLight)
-                Text("وجّه أعلى الهاتف نحو الشمال واتبع السهم").font(.footnote).foregroundStyle(MushafiTheme.muted)
+                Text("أمسك الهاتف أفقيًا واتبع السهم باتجاه الكعبة").font(.footnote).foregroundStyle(MushafiTheme.muted)
             }
             ZStack {
                 Circle().stroke(MushafiTheme.gold.opacity(0.35), lineWidth: 2).frame(width: 270, height: 270)
