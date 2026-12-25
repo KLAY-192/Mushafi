@@ -7,6 +7,7 @@ private final class QiblaHeadingModel: NSObject, ObservableObject, @preconcurren
     @Published var heading: CLLocationDirection?
     @Published var location: CLLocation?
     @Published var errorMessage: String?
+    @Published var isLocating = false
 
     private let manager = CLLocationManager()
 
@@ -14,50 +15,81 @@ private final class QiblaHeadingModel: NSObject, ObservableObject, @preconcurren
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = kCLDistanceFilterNone
         manager.headingFilter = 1
+        manager.headingOrientation = .portrait
     }
 
     func start() {
+        errorMessage = nil
         guard CLLocationManager.locationServicesEnabled() else {
-            errorMessage = "فعّل خدمات الموقع لاستخدام اتجاه القبلة."
+            isLocating = false
+            errorMessage = "فعّل خدمات الموقع من إعدادات الآيفون لاستخدام القبلة."
             return
         }
+
         switch manager.authorizationStatus {
         case .notDetermined:
+            isLocating = true
             manager.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
-            manager.requestLocation()
-            if CLLocationManager.headingAvailable() {
-                manager.startUpdatingHeading()
-            } else {
-                errorMessage = "البوصلة غير متاحة على هذا الجهاز."
-            }
+            beginUpdates()
         case .denied, .restricted:
-            errorMessage = "اسمح لمصحفي بالوصول إلى الموقع من إعدادات الآيفون."
+            isLocating = false
+            errorMessage = "إذن الموقع مرفوض. افتح الإعدادات ← الخصوصية والأمان ← خدمات الموقع، واسمح لمصحفي أثناء الاستخدام."
         @unknown default:
+            isLocating = false
             errorMessage = "تعذر التحقق من إذن الموقع."
         }
     }
 
+    private func beginUpdates() {
+        isLocating = true
+        guard CLLocationManager.headingAvailable() else {
+            errorMessage = "مستشعر البوصلة غير متاح على هذا الجهاز."
+            isLocating = false
+            return
+        }
+        manager.startUpdatingLocation()
+        manager.startUpdatingHeading()
+        manager.requestLocation()
+    }
+
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        if manager.authorizationStatus == .authorizedAlways ||
-            manager.authorizationStatus == .authorizedWhenInUse {
-            start()
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            beginUpdates()
+        case .denied, .restricted:
+            isLocating = false
+            errorMessage = "اسمح لمصحفي باستخدام الموقع من إعدادات الآيفون."
+        default:
+            break
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        location = locations.last
+        guard let newest = locations.last, newest.horizontalAccuracy >= 0 else { return }
+        location = newest
+        isLocating = false
         errorMessage = nil
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
-        heading = value
+        // Use true north only. Magnetic north can produce a visibly incorrect bearing.
+        guard newHeading.trueHeading >= 0 else {
+            heading = nil
+            return
+        }
+        heading = newHeading.trueHeading
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        errorMessage = "تعذر تحديد موقعك. تحقق من خدمات الموقع وحاول مجددًا."
+        isLocating = false
+        if let clError = error as? CLError, clError.code == .denied {
+            errorMessage = "تعذر الوصول إلى الموقع. راجع إذن الموقع في إعدادات الآيفون."
+        } else {
+            errorMessage = "تعذر تحديد موقعك. تأكد من تفعيل الموقع ثم اضغط تحديث الاتجاه."
+        }
     }
 
     var qiblaBearing: Double? {
@@ -83,43 +115,70 @@ struct QiblaView: View {
     }
 
     var body: some View {
-        VStack(spacing: 26) {
+        VStack(spacing: 24) {
             VStack(spacing: 8) {
-                Text("اتجاه القبلة").font(.title2.bold()).foregroundStyle(MushafiTheme.goldLight)
-                Text("أمسك الهاتف أفقيًا واتبع السهم باتجاه الكعبة").font(.footnote).foregroundStyle(MushafiTheme.muted)
+                Text("اتجاه القبلة")
+                    .font(.title2.bold())
+                    .foregroundStyle(MushafiTheme.goldLight)
+                Text("وجّه أعلى الهاتف نحو اتجاه السهم")
+                    .font(.footnote)
+                    .foregroundStyle(MushafiTheme.muted)
             }
+
             ZStack {
-                Circle().stroke(MushafiTheme.gold.opacity(0.35), lineWidth: 2).frame(width: 270, height: 270)
-                Circle().stroke(MushafiTheme.gold.opacity(0.12), style: StrokeStyle(lineWidth: 1, dash: [5, 7])).frame(width: 230, height: 230)
-                VStack(spacing: 4) {
+                Circle()
+                    .stroke(MushafiTheme.gold.opacity(0.35), lineWidth: 2)
+                    .frame(width: 270, height: 270)
+                Circle()
+                    .stroke(MushafiTheme.gold.opacity(0.12), style: StrokeStyle(lineWidth: 1, dash: [5, 7]))
+                    .frame(width: 230, height: 230)
+                VStack(spacing: 8) {
                     Image(systemName: "location.north.fill")
                         .font(.system(size: 92, weight: .light))
                         .foregroundStyle(MushafiTheme.gold)
                         .rotationEffect(.degrees(relativeAngle))
-                    Text("الكعبة").font(.headline).foregroundStyle(MushafiTheme.goldLight)
+                    Text("الكعبة")
+                        .font(.headline)
+                        .foregroundStyle(MushafiTheme.goldLight)
                 }
-                .accessibilityLabel("اتجاه القبلة")
+                .accessibilityLabel("سهم اتجاه القبلة")
             }
+
             if let bearing = model.qiblaBearing {
-                Text("اتجاه القبلة من الشمال: \(bearing, specifier: "%.0f")°")
-                    .font(.headline).foregroundStyle(.white)
+                Text("زاوية القبلة من الشمال الحقيقي: \(bearing, specifier: "%.0f")°")
+                    .font(.headline)
+                    .foregroundStyle(.white)
             } else {
-                Text("جارٍ تحديد موقعك لحساب اتجاه القبلة").font(.subheadline).foregroundStyle(MushafiTheme.muted)
+                Text(model.isLocating ? "جارٍ تحديد موقعك…" : "لم يتم تحديد الموقع بعد")
+                    .font(.subheadline)
+                    .foregroundStyle(MushafiTheme.muted)
             }
+
             if model.heading == nil {
-                Text("حرّك الهاتف حركة رقم 8 لمعايرة البوصلة إذا لم يظهر الاتجاه.")
-                    .font(.footnote).multilineTextAlignment(.center).foregroundStyle(MushafiTheme.muted)
+                Text("بانتظار قراءة البوصلة. أبعد الهاتف عن المعادن والمغناطيس، وحرّكه برسم رقم 8 لمعايرته.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(MushafiTheme.muted)
+                    .padding(.horizontal, 20)
             }
+
             if let error = model.errorMessage {
-                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
             }
+
             Button { model.start() } label: {
-                Label("تحديث الاتجاه", systemImage: "location.fill")
-                    .frame(maxWidth: .infinity).padding()
+                Label("تحديث اتجاه القبلة", systemImage: "location.fill")
+                    .frame(maxWidth: .infinity)
+                    .padding()
                     .background(MushafiTheme.gold, in: RoundedRectangle(cornerRadius: 16))
                     .foregroundStyle(MushafiTheme.background)
             }
             .padding(.horizontal, 24)
+
             Spacer()
         }
         .padding(.top, 28)
