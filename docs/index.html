@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d32">
+  <meta name="description" content="مصحفي — مشروع تطبيق قرآن كريم للآيفون ومواقيت الصلاة.">
+  <title>مصحفي | القرآن الكريم ومواقيت الصلاة</title>
+  <style>
+    :root{color-scheme:light;--green:#123d32;--green2:#1d5947;--gold:#c9a86a;--ink:#172923;--muted:#64736d;--paper:#f6f5ef;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+    header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:23px;color:var(--green)}
+    .mark{width:44px;height:44px;border:1px solid #d9c69f;border-radius:15px;display:grid;place-items:center;background:#fff;font-size:23px;color:var(--green)}
+    nav{display:flex;gap:22px;color:var(--muted);font-size:14px}
+    .hero{margin:26px auto 70px;padding:72px 7%;border-radius:30px;background:radial-gradient(circle at 15% 10%,#2a6a53,transparent 34%),linear-gradient(130deg,#123d32,#0b2a23);color:white;position:relative;overflow:hidden}
+    .eyebrow{color:#e4cc9e;font-size:14px;font-weight:700}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.2;margin:14px 0}.hero p{max-width:620px;color:#e0e9e4;font-size:18px;margin:0 0 28px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-block;padding:12px 22px;border-radius:13px;font-weight:700;background:#d5b77d;color:#1c3027}.btn.alt{background:#ffffff16;color:white;border:1px solid #ffffff55}
+    .ornament{position:absolute;left:7%;top:50%;transform:translateY(-50%);font-size:150px;color:#ffffff0d;pointer-events:none}
+    section{margin:65px 0}.section-title{font-size:30px;color:var(--green);margin:0 0 8px}.lead{color:var(--muted);margin:0 0 24px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:var(--white);border:1px solid #e9e8df;border-radius:20px;padding:24px;box-shadow:0 8px 24px #193b2b08}
+    .icon{width:48px;height:48px;border-radius:15px;background:#edf3ee;color:var(--green);display:grid;place-items:center;font-size:24px}.card h3{margin:14px 0 4px;color:var(--green)}.card p{margin:0;color:var(--muted);font-size:14px}
+    .note{background:#efe9db;border:1px solid #e5d8bd;padding:18px 20px;border-radius:16px;color:#5b4a2b}
+    footer{border-top:1px solid #e4e3da;padding:26px 0 38px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    @media(max-width:720px){nav{display:none}.hero{padding:48px 25px;margin-top:12px}.ornament{left:-20px;font-size:110px}.cards{grid-template-columns:1fr}.hero p{font-size:16px}section{margin:48px 0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#"><span class="mark" aria-hidden="true">۞</span><span>مصحفي</span></a>
+      <nav><a href="#features">المميزات</a><a href="#offline">بدون إنترنت</a><a href="#project">عن المشروع</a></nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="eyebrow">رفيقك للقراءة والعبادة</div>
+        <h1>مصحفي</h1>
+        <p>مشروع تطبيق قرآن كريم أصلي للآيفون، بتجربة عربية هادئة، ومواقيت صلاة تُحسب على الجهاز.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/KLAY-192/Mushafi">عرض المشروع على GitHub</a>
+          <a class="btn alt" href="https://github.com/KLAY-192/Mushafi/actions">متابعة بناء التطبيق</a>
+        </div>
+        <div class="ornament" aria-hidden="true">۞</div>
+      </div>
+
+      <section id="features">
+        <h2 class="section-title">كل ما تحتاجه في مكان واحد</h2>
+        <p class="lead">نعمل على تجربة واضحة وخفيفة، مع إعطاء الأولوية لصحة المحتوى وسهولة الاستخدام.</p>
+        <div class="cards">
+          <article class="card"><div class="icon">▤</div><h3>القرآن الكريم</h3><p>قارئ مصحف للآيفون. يجري تجهيز صفحات المصحف المعتمدة وإضافتها محليًا قبل اعتبار القارئ مكتملًا.</p></article>
+          <article class="card"><div class="icon">◷</div><h3>مواقيت الصلاة</h3><p>حساب محلي بطريقة أم القرى باستخدام إحداثيات مدينتك، مع إمكانية حفظ الموقع.</p></article>
+          <article class="card"><div class="icon">♧</div><h3>واجهة عربية</h3><p>واجهة عربية من اليمين إلى اليسار، مصممة لتكون بسيطة ومريحة على شاشة الآيفون.</p></article>
+        </div>
+      </section>
+
+      <section id="offline">
+        <h2 class="section-title">يعمل دون إنترنت</h2>
+        <p class="lead">بعد تحديد موقعك أو اختيار مدينة مدعومة، تُحفظ الإحداثيات على الجهاز ويُعاد حساب المواقيت دون الحاجة للشبكة.</p>
+        <div class="note">ملاحظة: البحث عن المدن غير الموجودة في القائمة السريعة قد يحتاج اتصالًا بالإنترنت. أما حساب المواقيت للإحداثيات المحفوظة فيتم داخل التطبيق.</div>
+      </section>
+
+      <section id="project">
+        <h2 class="section-title">مشروع مفتوح التطوير</h2>
+        <p class="lead">مصحفي يُبنى كتطبيق iOS باستخدام SwiftUI. هذا الموقع صفحة تعريفية مرافقة، وليس بديلًا عن تطبيق الآيفون.</p>
+        <div class="actions"><a class="btn" href="https://github.com/KLAY-192/Mushafi">المستودع البرمجي</a><a class="btn alt" style="background:#fff;color:#123d32;border-color:#d8ded8" href="https://github.com/KLAY-192/Mushafi/issues">الملاحظات والمشاكل</a></div>
+      </section>
+    </main>
+    <footer><span>© مصحفي — مشروع قيد التطوير</span><span>القرآن الكريم أمانة؛ لن نضيف نصوصًا غير موثقة.</span></footer>
+  </div>
+</body>
+</html>
