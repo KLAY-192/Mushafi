@@ -50,11 +50,20 @@ struct HomeView: View {
         .environment(\.layoutDirection, .rightToLeft)
         .task {
             let defaults = UserDefaults.standard
-            guard defaults.bool(forKey: "mushafi.prayer.hasLocation") else { return }
-            await PrayerNotificationManager.refreshIfAuthorized(
-                latitude: defaults.double(forKey: "mushafi.prayer.latitude"),
-                longitude: defaults.double(forKey: "mushafi.prayer.longitude")
-            )
+            if defaults.bool(forKey: "mushafi.prayer.hasLocation") {
+                await PrayerNotificationManager.refreshIfAuthorized(
+                    latitude: defaults.double(forKey: "mushafi.prayer.latitude"),
+                    longitude: defaults.double(forKey: "mushafi.prayer.longitude")
+                )
+            }
+            let azkarEnabled = defaults.bool(forKey: "mushafi.notifications.azkar")
+            let tipsEnabled = defaults.bool(forKey: "mushafi.notifications.tips")
+            if azkarEnabled || tipsEnabled {
+                try? await PrayerNotificationManager.scheduleDailyReminders(
+                    azkarEnabled: azkarEnabled,
+                    tipsEnabled: tipsEnabled
+                )
+            }
         }
     }
 
