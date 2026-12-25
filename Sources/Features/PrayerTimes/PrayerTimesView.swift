@@ -115,7 +115,7 @@ struct PrayerTimesView: View {
                 Section { Text(error).font(.footnote).foregroundStyle(.red) }
             }
             Section {
-                Text("تُحسب المواقيت على الجهاز بطريقة أم القرى وبإحداثيات المدينة المحفوظة. لا يحتاج الحساب إلى اتصال بالإنترنت. البحث عن المدن غير الموجودة في قائمة المدن السريعة قد يحتاج الإنترنت. التنبيهات إشعارات iOS بصوت النظام وليست أذانًا كاملًا.")
+                Text("تُحسب المواقيت على الجهاز بطريقة أم القرى وبإحداثيات المدينة المحفوظة. لا يحتاج الحساب إلى اتصال بالإنترنت. البحث عن المدن غير الموجودة في قائمة المدن السريعة قد يحتاج الإنترنت. إشعارات الصلاة تستخدم صوت تنبيه iOS الافتراضي؛ لا يمكن ضمان تشغيل الأذان كاملًا من إشعار محلي، خصوصًا مع نمط الصامت أو التركيز.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -196,8 +196,8 @@ struct PrayerTimesView: View {
         isScheduling = true
         defer { isScheduling = false }
         do {
-            try await PrayerNotificationManager.scheduleWeek(latitude: coordinate.latitude, longitude: coordinate.longitude)
-            statusMessage = "تم تفعيل تنبيهات الصلوات للموقع المحدد للأيام السبعة القادمة."
+            try await PrayerNotificationManager.scheduleUpcoming(latitude: coordinate.latitude, longitude: coordinate.longitude, daysAhead: 12)
+            statusMessage = "تم تفعيل إشعارات الصلوات وجدولتها للأيام القادمة. يجدد مصحفي الجدول عند فتح التطبيق."
         } catch {
             statusMessage = error.localizedDescription
         }
