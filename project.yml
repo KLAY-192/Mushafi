@@ -31,5 +31,8 @@ targets:
     dependencies:
       - package: Adhan
         product: Adhan
-    scheme:
-      testTargets: []
+schemes:
+  Mushafi:
+    build:
+      targets:
+        Mushafi: all
