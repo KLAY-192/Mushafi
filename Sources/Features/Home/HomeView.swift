@@ -55,7 +55,11 @@ struct HomeView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            MushafiLogo(size: 76)
+            Image("MushafiLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 112, height: 112)
+                .accessibilityLabel("شعار مصحفي")
             VStack(alignment: .trailing, spacing: 5) {
                 Text("مصحفي")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
