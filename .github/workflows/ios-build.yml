@@ -23,17 +23,6 @@ jobs:
         run: xcodegen generate
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project Mushafi.xcodeproj -scheme Mushafi
-      - name: Build for iPhone simulator
-        run: |
-          xcodebuild \
-            -project Mushafi.xcodeproj \
-            -scheme Mushafi \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath build/Simulator \
-            build
       - name: Build native iPhone app (unsigned)
         run: |
           xcodebuild \
@@ -55,9 +44,4 @@ jobs:
           name: Mushafi-iPhone-unsigned
           path: build/ipa/Mushafi-unsigned.ipa
           if-no-files-found: error
-      - name: Upload simulator app
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mushafi-iOS-Simulator
-          path: build/Simulator/Build/Products/Debug-iphonesimulator/Mushafi.app
-          if-no-files-found: error
+
