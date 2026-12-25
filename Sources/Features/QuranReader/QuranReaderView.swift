@@ -260,7 +260,7 @@ private struct SurahReaderView: View {
             .lineSpacing(13)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .foregroundStyle(saved ? MushafiTheme.forest : MushafiTheme.ink)
+            .foregroundStyle(saved ? MushafiTheme.forest : MushafiTheme.goldLight)
             .padding(.vertical, 5)
             .contentShape(Rectangle())
             .onTapGesture(count: 2) {
