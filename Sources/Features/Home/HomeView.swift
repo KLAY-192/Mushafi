@@ -6,14 +6,14 @@ struct HomeView: View {
             ZStack {
                 MushafiTheme.paper.ignoresSafeArea()
                 ScrollView {
-                    VStack(spacing: 22) {
+                    VStack(spacing: 18) {
                         header
                         NavigationLink {
                             PrayerTimesView()
                         } label: {
                             featureCard(
                                 title: "مواقيت الصلاة",
-                                subtitle: "اعرف أوقات الصلاة حسب موقعك",
+                                subtitle: "مواقيت مدينتك وتنبيهات الأذان",
                                 symbol: "clock",
                                 tint: MushafiTheme.forest
                             )
@@ -26,6 +26,16 @@ struct HomeView: View {
                                 subtitle: "مصحف المدينة والنص العثماني",
                                 symbol: "book.closed",
                                 tint: Color(red: 0.35, green: 0.39, blue: 0.25)
+                            )
+                        }
+                        NavigationLink {
+                            AzkarView()
+                        } label: {
+                            featureCard(
+                                title: "الأذكار",
+                                subtitle: "أذكار الصباح والمساء وبعد الصلاة والنوم",
+                                symbol: "hands.sparkles",
+                                tint: Color(red: 0.68, green: 0.48, blue: 0.16)
                             )
                         }
                         featureCard(
@@ -54,22 +64,20 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "book.closed.fill")
-                .font(.system(size: 34))
-                .foregroundStyle(MushafiTheme.gold)
+        VStack(spacing: 12) {
+            MushafiLogo(size: 104)
             Text("مصحفي")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("القرآن الكريم ومواقيت الصلاة")
+            Text("القرآن الكريم • مواقيت الصلاة • الأذكار")
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.82))
+                .foregroundStyle(.white.opacity(0.86))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 34)
+        .padding(.vertical, 26)
         .background(
             LinearGradient(
-                colors: [MushafiTheme.forest, Color(red: 35 / 255, green: 87 / 255, blue: 68 / 255)],
+                colors: [MushafiTheme.forest, Color(red: 0.04, green: 0.20, blue: 0.14)],
                 startPoint: .topTrailing,
                 endPoint: .bottomLeading
             ),
@@ -95,5 +103,31 @@ struct HomeView: View {
         }
         .padding(16)
         .background(.white, in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+private struct MushafiLogo: View {
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.24)
+                .fill(Color(red: 0.015, green: 0.16, blue: 0.10))
+            RoundedRectangle(cornerRadius: size * 0.24)
+                .stroke(MushafiTheme.gold, lineWidth: 2)
+            Image(systemName: "moon.fill")
+                .font(.system(size: size * 0.20, weight: .medium))
+                .foregroundStyle(MushafiTheme.gold)
+                .offset(y: -size * 0.22)
+            Image(systemName: "book.closed.fill")
+                .font(.system(size: size * 0.47, weight: .regular))
+                .foregroundStyle(Color(red: 0.98, green: 0.91, blue: 0.72))
+                .offset(y: size * 0.12)
+            RoundedRectangle(cornerRadius: size * 0.20)
+                .stroke(MushafiTheme.gold.opacity(0.8), lineWidth: 1)
+                .padding(size * 0.09)
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("شعار مصحفي")
     }
 }
