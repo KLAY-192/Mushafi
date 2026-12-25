@@ -44,7 +44,7 @@ enum PrayerNotificationManager {
         try await requestPermission()
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
-        let oldIDs = pending.map(\\.identifier).filter { $0.hasPrefix("mushafi.daily.") }
+        let oldIDs = pending.map(\.identifier).filter { $0.hasPrefix("mushafi.daily.") }
         center.removePendingNotificationRequests(withIdentifiers: oldIDs)
 
         let calendar = Calendar.current
@@ -75,7 +75,7 @@ enum PrayerNotificationManager {
                     content.sound = .default
                     let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
                     let request = UNNotificationRequest(
-                        identifier: "mushafi.daily.azkar.\\(offset).\\(hour)",
+                        identifier: "mushafi.daily.azkar.\(offset).\(hour)",
                         content: content,
                         trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                     )
@@ -92,7 +92,7 @@ enum PrayerNotificationManager {
                 content.sound = .default
                 let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
                 let request = UNNotificationRequest(
-                    identifier: "mushafi.daily.tip.\\(offset)",
+                    identifier: "mushafi.daily.tip.\(offset)",
                     content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                 )
