@@ -21,7 +21,12 @@ struct HomeView: View {
                             NavigationLink { AzkarView() } label: {
                                 featureCard(title: "الأذكار", subtitle: "صباح • مساء • نوم", symbol: "hands.sparkles.fill")
                             }
-                            featureCard(title: "القبلة", subtitle: "قريبًا", symbol: "location.north.circle.fill")
+                            NavigationLink { QiblaView() } label: {
+                                featureCard(title: "القبلة", subtitle: "اتجاه الكعبة بالبوصلة", symbol: "location.north.circle.fill")
+                            }
+                            NavigationLink { NotificationsView() } label: {
+                                featureCard(title: "الإشعارات", subtitle: "الأذكار والنصائح والاختبار", symbol: "bell.badge.fill")
+                            }
                         }
                         HStack {
                             Text("مصحفي • رفيق يومك")
@@ -69,11 +74,14 @@ struct HomeView: View {
                     .foregroundStyle(MushafiTheme.muted)
             }
             Spacer()
-            Image(systemName: "bell.badge")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(MushafiTheme.gold)
-                .padding(12)
-                .background(MushafiTheme.surface, in: Circle())
+            NavigationLink { NotificationsView() } label: {
+                Image(systemName: "bell.badge")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(MushafiTheme.gold)
+                    .padding(12)
+                    .background(MushafiTheme.surface, in: Circle())
+            }
+            .accessibilityLabel("الإشعارات")
         }
         .padding(.vertical, 14)
     }
