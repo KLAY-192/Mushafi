@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -38,7 +39,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MushafiApp(verses: List<String>) {
     var tab by remember { mutableStateOf("home") }
-    var saved by remember { mutableStateOf(setOf<Int>()) }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("mushafi", android.content.Context.MODE_PRIVATE) }
+    var saved by remember {
+        mutableStateOf(preferences.getStringSet("saved_verses", emptySet())!!.mapNotNull { it.toIntOrNull() }.toSet())
+    }
     MaterialTheme(colorScheme = darkColorScheme(background = Black, surface = Surface, primary = Gold, onPrimary = Black, onBackground = Color.White, onSurface = Color.White)) {
         Scaffold(containerColor = Black, bottomBar = {
             NavigationBar(containerColor = Surface) {
@@ -48,7 +53,11 @@ private fun MushafiApp(verses: List<String>) {
             }
         }) { padding ->
             when (tab) {
-                "quran" -> QuranScreen(verses, saved, { index -> saved = if (index in saved) saved - index else saved + index }, Modifier.padding(padding))
+                "quran" -> QuranScreen(verses, saved, { index ->
+                    val updated = if (index in saved) saved - index else saved + index
+                    saved = updated
+                    preferences.edit().putStringSet("saved_verses", updated.map { it.toString() }.toSet()).apply()
+                }, Modifier.padding(padding))
                 "azkar" -> SimpleScreen("الأذكار", "أذكار الصباح والمساء وبعد الصلاة والنوم", Modifier.padding(padding))
                 else -> HomeScreen({ tab = "quran" }, { tab = "azkar" }, Modifier.padding(padding))
             }
