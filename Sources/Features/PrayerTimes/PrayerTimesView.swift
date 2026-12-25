@@ -41,11 +41,18 @@ struct PrayerTimesView: View {
 
             Section("صلوات اليوم") {
                 if prayerTimes.isEmpty {
-                    ContentUnavailableView(
-                        "المواقيت غير متاحة",
-                        systemImage: "location.slash",
-                        description: Text("اسمح بالوصول إلى موقعك لعرض مواقيت الصلاة.")
-                    )
+                    VStack(spacing: 10) {
+                        Image(systemName: "location.slash")
+                            .font(.title)
+                            .foregroundStyle(.secondary)
+                        Text("المواقيت غير متاحة").font(.headline)
+                        Text("اسمح بالوصول إلى موقعك لعرض مواقيت الصلاة.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
                 } else {
                     ForEach(prayerTimes) { prayer in
                         HStack {
