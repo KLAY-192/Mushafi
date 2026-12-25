@@ -23,6 +23,84 @@ enum PrayerNotificationManager {
         }
     }
 
+    static func scheduleTestNotification() async throws {
+        try await requestPermission()
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["mushafi.test.notification"])
+        let content = UNMutableNotificationContent()
+        content.title = "مصحفي — اختبار الإشعارات"
+        content.body = "رائع! إشعارات مصحفي تعمل على هذا الجهاز."
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: "mushafi.test.notification",
+            content: content,
+            trigger: trigger
+        )
+        try await center.add(request)
+    }
+
+    static func scheduleDailyReminders(azkarEnabled: Bool, tipsEnabled: Bool) async throws {
+        try await requestPermission()
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        let oldIDs = pending.map(\\.identifier).filter { $0.hasPrefix("mushafi.daily.") }
+        center.removePendingNotificationRequests(withIdentifiers: oldIDs)
+
+        let calendar = Calendar.current
+        let now = Date()
+        let tips = [
+            "ابدأ يومك بذكر الله، ولو بالقليل.",
+            "حافظ على الصلاة في وقتها، فهي من أحب الأعمال.",
+            "اقرأ اليوم ولو صفحة من القرآن الكريم.",
+            "أكثر من الاستغفار والصلاة على النبي ﷺ.",
+            "برّ والديك وأحسن إلى من حولك.",
+            "اجعل لك وردًا ثابتًا من أذكار الصباح والمساء.",
+            "تذكّر شكر الله على نعمه في يومك."
+        ]
+
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
+
+            if azkarEnabled {
+                for (hour, minute, title, body) in [
+                    (7, 0, "حان وقت أذكار الصباح", "ابدأ يومك بذكر الله."),
+                    (17, 0, "حان وقت أذكار المساء", "لا تنس أذكار المساء.")
+                ] {
+                    guard let date = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day),
+                          date > now else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = title
+                    content.body = body
+                    content.sound = .default
+                    let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+                    let request = UNNotificationRequest(
+                        identifier: "mushafi.daily.azkar.\\(offset).\\(hour)",
+                        content: content,
+                        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                    )
+                    try await center.add(request)
+                }
+            }
+
+            if tipsEnabled,
+               let date = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day),
+               date > now {
+                let content = UNMutableNotificationContent()
+                content.title = "نصيحة اليوم من مصحفي"
+                content.body = tips[offset]
+                content.sound = .default
+                let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+                let request = UNNotificationRequest(
+                    identifier: "mushafi.daily.tip.\\(offset)",
+                    content: content,
+                    trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                )
+                try await center.add(request)
+            }
+        }
+    }
+
     static func scheduleUpcoming(latitude: Double, longitude: Double, daysAhead: Int = 7) async throws {
         try await requestPermission()
         let center = UNUserNotificationCenter.current()
