@@ -3,6 +3,7 @@ package com.klay192.mushafi
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -105,6 +106,7 @@ private fun HomeTile(title: String, subtitle: String, symbol: String, action: ()
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QuranScreen(verses: List<String>, saved: Set<Int>, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
     val paper = Color(0xFFF7F0DF)
