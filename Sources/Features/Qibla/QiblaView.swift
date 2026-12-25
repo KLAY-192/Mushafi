@@ -3,7 +3,7 @@ import CoreLocation
 import Combine
 
 @MainActor
-private final class QiblaHeadingModel: NSObject, ObservableObject, CLLocationManagerDelegate {
+private final class QiblaHeadingModel: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
     @Published var heading: CLLocationDirection?
     @Published var location: CLLocation?
     @Published var errorMessage: String?
