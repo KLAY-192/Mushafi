@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -106,17 +107,32 @@ private fun HomeTile(title: String, subtitle: String, symbol: String, action: ()
 
 @Composable
 private fun QuranScreen(verses: List<String>, saved: Set<Int>, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val paper = Color(0xFFF7F0DF)
+    val ink = Color(0xFF242019)
     Column(modifier.fillMaxSize().background(Black)) {
-        Text("القرآن الكريم", color = GoldLight, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(18.dp), textAlign = TextAlign.End)
-        Text("آيات محفوظة: ${saved.size}", color = Muted, modifier = Modifier.align(Alignment.End).padding(horizontal = 18.dp))
-        LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("القرآن الكريم", color = GoldLight, fontSize = 25.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), textAlign = TextAlign.End)
+        Text("آيات محفوظة: ${saved.size} • اضغط مرتين على الآية للحفظ", color = Muted,
+            modifier = Modifier.align(Alignment.End).padding(horizontal = 18.dp, vertical = 4.dp), fontSize = 12.sp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp)
+                .background(paper, RoundedCornerShape(10.dp)),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             itemsIndexed(verses) { index, verse ->
-                Card(colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(16.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
-                        Text(verse, color = Color.White, fontSize = 22.sp, lineHeight = 38.sp, textAlign = TextAlign.End)
-                        TextButton(onClick = { onToggle(index) }) { Text(if (index in saved) "✓ محفوظة" else "علّمتها للحفظ", color = Gold) }
-                    }
-                }
+                val isSaved = index in saved
+                Text(
+                    text = verse + "  ﴿" + (index + 1) + "﴾",
+                    modifier = Modifier.fillMaxWidth()
+                        .combinedClickable(onClick = {}, onDoubleClick = { onToggle(index) })
+                        .background(if (isSaved) Color(0x223B7A55) else Color.Transparent)
+                        .padding(vertical = 5.dp, horizontal = 2.dp),
+                    color = if (isSaved) Color(0xFF276044) else ink,
+                    fontSize = 23.sp,
+                    lineHeight = 39.sp,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
