@@ -30,6 +30,11 @@ enum PrayerNotificationManager {
         let oldIDs = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
         center.removePendingNotificationRequests(withIdentifiers: oldIDs)
 
+        let defaults = UserDefaults.standard
+        let alertMode = defaults.string(forKey: "mushafi.prayer.alertMode") ?? "normal"
+        let reciter = defaults.string(forKey: "mushafi.prayer.reciter") ?? "mishary"
+        let soundName = customAdhanSound(for: reciter)
+
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let now = Date()
@@ -47,7 +52,7 @@ enum PrayerNotificationManager {
                 let content = UNMutableNotificationContent()
                 content.title = "حان الآن وقت صلاة \(prayer.title)"
                 content.body = "مصحفي • حيّ على الصلاة"
-                content.sound = .default
+                content.sound = alertMode == "adhan" ? soundName : .default
                 content.categoryIdentifier = "MUSHAFI_PRAYER"
                 content.interruptionLevel = .active
 
@@ -66,6 +71,21 @@ enum PrayerNotificationManager {
                 try await center.add(request)
             }
         }
+    }
+
+    private static func customAdhanSound(for reciter: String) -> UNNotificationSound {
+        let file: String
+        switch reciter {
+        case "sudais": file = "adhan_sudais.caf"
+        case "ali_jaber": file = "adhan_ali_jaber.caf"
+        default: file = "adhan_mishary.caf"
+        }
+        let name = (file as NSString).deletingPathExtension
+        let ext = (file as NSString).pathExtension
+        guard Bundle.main.url(forResource: name, withExtension: ext) != nil else {
+            return .default
+        }
+        return UNNotificationSound(named: UNNotificationSoundName(rawValue: file))
     }
 
     enum NotificationError: LocalizedError {
