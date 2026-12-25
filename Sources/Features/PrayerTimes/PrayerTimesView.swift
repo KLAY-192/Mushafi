@@ -3,6 +3,11 @@ import CoreLocation
 
 struct PrayerTimesView: View {
     @StateObject private var locationManager = LocationManager()
+    @AppStorage("mushafi.prayer.latitude") private var savedLatitude = 0.0
+    @AppStorage("mushafi.prayer.longitude") private var savedLongitude = 0.0
+    @AppStorage("mushafi.prayer.city") private var savedCity = ""
+    @AppStorage("mushafi.prayer.hasLocation") private var hasSavedLocation = false
+
     @State private var prayerTimes: [PrayerTimeItem] = []
     @State private var statusMessage: String?
     @State private var cityQuery = ""
@@ -12,83 +17,75 @@ struct PrayerTimesView: View {
     @State private var isScheduling = false
 
     private var coordinate: CLLocationCoordinate2D? {
-        selectedCoordinate ?? locationManager.location?.coordinate
+        if let selectedCoordinate { return selectedCoordinate }
+        if let location = locationManager.location { return location.coordinate }
+        guard hasSavedLocation else { return nil }
+        return CLLocationCoordinate2D(latitude: savedLatitude, longitude: savedLongitude)
     }
 
     private var currentPlaceName: String {
-        selectedCityName ?? (locationManager.location == nil ? "لم يُحدد الموقع" : "موقعي الحالي")
+        selectedCityName ?? (locationManager.location != nil ? "موقعي الحالي" : (savedCity.isEmpty ? "لم يُحدد الموقع" : savedCity))
     }
 
     var body: some View {
         List {
             Section {
                 VStack(alignment: .trailing, spacing: 8) {
-                    Text("مواقيت الصلاة")
-                        .font(.title2.bold())
-                    Text(Date.now.formatted(
-                        .dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "ar"))
-                    ))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    Text(currentPlaceName)
-                        .font(.headline)
-                        .foregroundStyle(MushafiTheme.forest)
+                    Text("مواقيت الصلاة").font(.title2.bold())
+                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "ar"))))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Text(currentPlaceName).font(.headline).foregroundStyle(MushafiTheme.forest)
                     if let coordinate {
                         Text(String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude))
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.tertiary)
+                            .font(.caption2.monospaced()).foregroundStyle(.tertiary)
                     }
+                    Label("الحساب يعمل دون إنترنت بعد تحديد الموقع", systemImage: "wifi.slash")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.vertical, 8)
             }
 
-            Section("اختر المدينة داخل المملكة") {
+            Section("اختر المدينة") {
                 HStack {
-                    TextField("اكتب اسم المدينة، مثل الطائف أو جدة", text: $cityQuery)
+                    TextField("مثال: الطائف أو جدة", text: $cityQuery)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.words)
                         .submitLabel(.search)
                         .onSubmit { Task { await searchCity() } }
-
-                    Button {
-                        Task { await searchCity() }
-                    } label: {
-                        if isSearchingCity {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "magnifyingglass")
-                        }
+                    Button { Task { await searchCity() } } label: {
+                        if isSearchingCity { ProgressView() } else { Image(systemName: "magnifyingglass") }
                     }
                     .disabled(cityQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSearchingCity)
                     .accessibilityLabel("ابحث عن المدينة")
                 }
-
                 Button {
                     selectedCoordinate = nil
                     selectedCityName = nil
                     locationManager.requestLocation()
-                    statusMessage = "جارٍ تحديد موقعك الحالي."
+                    statusMessage = "يتم تحديد موقعك. بعد حفظ الإحداثيات سيستمر الحساب دون إنترنت."
                 } label: {
-                    Label("استخدم موقعي الحالي", systemImage: "location.fill")
-                        .frame(maxWidth: .infinity)
+                    Label("استخدم موقعي الحالي", systemImage: "location.fill").frame(maxWidth: .infinity)
+                }
+            }
+
+            Section("مدن سريعة — تعمل دون إنترنت") {
+                let cities = ["الطائف", "مكة المكرمة", "جدة", "المدينة المنورة", "الرياض", "الدمام"]
+                ForEach(cities, id: \.self) { city in
+                    Button(city) { chooseOfflineCity(city) }
+                        .foregroundStyle(MushafiTheme.forest)
                 }
             }
 
             Section("صلوات اليوم") {
                 if prayerTimes.isEmpty {
                     VStack(spacing: 10) {
-                        Image(systemName: "location.slash")
-                            .font(.title)
-                            .foregroundStyle(.secondary)
+                        Image(systemName: "location.slash").font(.title).foregroundStyle(.secondary)
                         Text("المواقيت غير متاحة").font(.headline)
-                        Text("حدد مدينة سعودية أو اسمح بالوصول إلى موقعك.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                        Text("اختر مدينة من القائمة أو اسمح بالوصول إلى موقعك.")
+                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 18)
+                    .frame(maxWidth: .infinity).padding(.vertical, 18)
                 } else {
                     ForEach(prayerTimes) { prayer in
                         HStack {
@@ -97,89 +94,100 @@ struct PrayerTimesView: View {
                                 .foregroundStyle(MushafiTheme.forest)
                             Spacer()
                             Text(prayer.title).font(.headline)
-                        }
-                        .padding(.vertical, 4)
+                        }.padding(.vertical, 4)
                     }
                 }
             }
 
             Section {
-                Button {
-                    Task { await enableNotifications() }
-                } label: {
+                Button { Task { await enableNotifications() } } label: {
                     HStack {
                         if isScheduling { ProgressView().padding(.leading, 6) }
                         Label("تفعيل تنبيهات الصلاة للأيام السبعة القادمة", systemImage: "bell.badge")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .disabled(coordinate == nil || isScheduling)
+                    }.frame(maxWidth: .infinity)
+                }.disabled(coordinate == nil || isScheduling)
             }
 
             if let statusMessage {
-                Section {
-                    Text(statusMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                Section { Text(statusMessage).font(.footnote).foregroundStyle(.secondary) }
             }
-
             if let error = locationManager.errorMessage {
-                Section {
-                    Text(error).font(.footnote).foregroundStyle(.red)
-                }
+                Section { Text(error).font(.footnote).foregroundStyle(.red) }
             }
-
             Section {
-                Text("الحساب بطريقة أم القرى، مع احتساب الإحداثيات لكل مدينة تختارها. البحث يستخدم خدمة الخرائط للعثور على المدن داخل السعودية. تنبيهات هذه النسخة تستخدم صوت إشعار iOS الافتراضي، وليست تشغيلًا كاملًا للأذان.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Text("تُحسب المواقيت على الجهاز بطريقة أم القرى وبإحداثيات المدينة المحفوظة. لا يحتاج الحساب إلى اتصال بالإنترنت. البحث عن المدن غير الموجودة في قائمة المدن السريعة قد يحتاج الإنترنت. التنبيهات إشعارات iOS بصوت النظام وليست أذانًا كاملًا.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
         .navigationTitle("مواقيت الصلاة")
         .environment(\.layoutDirection, .rightToLeft)
-        .onAppear { locationManager.requestLocation() }
-        .onChange(of: locationManager.location) { _ in
-            if selectedCoordinate == nil { refreshPrayerTimes() }
+        .onAppear {
+            if hasSavedLocation {
+                refreshPrayerTimes()
+                statusMessage = "تم تحميل آخر مدينة محفوظة؛ الحساب متاح دون إنترنت."
+            }
+            locationManager.requestLocation()
         }
+        .onChange(of: locationManager.location) { location in
+            guard let location, selectedCoordinate == nil else { return }
+            savedLatitude = location.coordinate.latitude
+            savedLongitude = location.coordinate.longitude
+            savedCity = "موقعي الحالي"
+            hasSavedLocation = true
+            refreshPrayerTimes()
+            statusMessage = "تم حفظ موقعك على الجهاز. ستعمل المواقيت دون إنترنت."
+        }
+    }
+
+    private func chooseOfflineCity(_ city: String) {
+        guard let point = OfflineSaudiCities.coordinates(for: city) else { return }
+        selectedCoordinate = CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
+        selectedCityName = city
+        savedLatitude = point.latitude
+        savedLongitude = point.longitude
+        savedCity = city
+        hasSavedLocation = true
+        refreshPrayerTimes()
+        statusMessage = "تم اختيار \(city) وحفظ إحداثياتها. الحساب يعمل الآن دون إنترنت."
     }
 
     @MainActor
     private func searchCity() async {
         let query = cityQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return }
+        if let point = OfflineSaudiCities.coordinates(for: query) {
+            chooseOfflineCity(OfflineSaudiCities.displayName(for: query) ?? query)
+            return
+        }
         isSearchingCity = true
         defer { isSearchingCity = false }
-
         do {
-            let geocoder = CLGeocoder()
-            let placemarks = try await geocoder.geocodeAddressString(
+            let placemarks = try await CLGeocoder().geocodeAddressString(
                 "\(query), المملكة العربية السعودية",
                 in: nil,
                 preferredLocale: Locale(identifier: "ar")
             )
-            guard let place = placemarks.first(where: {
-                $0.isoCountryCode == "SA" && $0.location != nil
-            }), let location = place.location else {
-                statusMessage = "لم نعثر على مدينة بهذا الاسم داخل المملكة. جرّب كتابة الاسم بشكل أوضح."
+            guard let place = placemarks.first(where: { $0.isoCountryCode == "SA" && $0.location != nil }),
+                  let location = place.location else {
+                statusMessage = "لم نعثر على مدينة بهذا الاسم. جرّب إحدى المدن السريعة."
                 return
             }
-
             selectedCoordinate = location.coordinate
-            selectedCityName = place.locality ?? place.subAdministrativeArea ?? place.administrativeArea ?? query
-            statusMessage = "تم تحديد \(selectedCityName ?? query)، وحُسبت مواقيت الصلاة لإحداثياتها."
+            selectedCityName = place.locality ?? place.subAdministrativeArea ?? query
+            savedLatitude = location.coordinate.latitude
+            savedLongitude = location.coordinate.longitude
+            savedCity = selectedCityName ?? query
+            hasSavedLocation = true
             refreshPrayerTimes()
+            statusMessage = "تم حفظ إحداثيات \(savedCity). ستعمل المواقيت لاحقًا دون إنترنت."
         } catch {
-            statusMessage = "تعذر البحث عن المدينة. تحقق من اتصال الإنترنت وحاول مرة أخرى."
+            statusMessage = "تعذر البحث عبر الإنترنت. اختر مدينة من قائمة المدن السريعة؛ فهي تعمل دون إنترنت."
         }
     }
 
     private func refreshPrayerTimes() {
         guard let coordinate else { return }
-        prayerTimes = PrayerTimesCalculator.calculate(
-            latitude: coordinate.latitude,
-            longitude: coordinate.longitude
-        ) ?? []
+        prayerTimes = PrayerTimesCalculator.calculate(latitude: coordinate.latitude, longitude: coordinate.longitude) ?? []
     }
 
     @MainActor
@@ -188,13 +196,39 @@ struct PrayerTimesView: View {
         isScheduling = true
         defer { isScheduling = false }
         do {
-            try await PrayerNotificationManager.scheduleWeek(
-                latitude: coordinate.latitude,
-                longitude: coordinate.longitude
-            )
+            try await PrayerNotificationManager.scheduleWeek(latitude: coordinate.latitude, longitude: coordinate.longitude)
             statusMessage = "تم تفعيل تنبيهات الصلوات للموقع المحدد للأيام السبعة القادمة."
         } catch {
             statusMessage = error.localizedDescription
         }
+    }
+}
+
+private enum OfflineSaudiCities {
+    private static let cities: [String: (name: String, latitude: Double, longitude: Double)] = [
+        "الطائف": ("الطائف", 21.2703, 40.4158), "taif": ("الطائف", 21.2703, 40.4158),
+        "جدة": ("جدة", 21.4858, 39.1925), "jeddah": ("جدة", 21.4858, 39.1925),
+        "مكة": ("مكة المكرمة", 21.3891, 39.8579), "مكة المكرمة": ("مكة المكرمة", 21.3891, 39.8579), "مكه": ("مكة المكرمة", 21.3891, 39.8579),
+        "مكة المكرمه": ("مكة المكرمة", 21.3891, 39.8579), "mecca": ("مكة المكرمة", 21.3891, 39.8579), "مكه المكرمه": ("مكة المكرمة", 21.3891, 39.8579),
+        "المدينة": ("المدينة المنورة", 24.5247, 39.5692), "المدينة المنورة": ("المدينة المنورة", 24.5247, 39.5692), "المدينه المنوره": ("المدينة المنورة", 24.5247, 39.5692), "madinah": ("المدينة المنورة", 24.5247, 39.5692),
+        "الرياض": ("الرياض", 24.7136, 46.6753), "riyadh": ("الرياض", 24.7136, 46.6753),
+        "الدمام": ("الدمام", 26.4207, 50.0888), "dammam": ("الدمام", 26.4207, 50.0888),
+        "الخبر": ("الخبر", 26.2172, 50.1971), "الجبيل": ("الجبيل", 27.0046, 49.6460),
+        "أبها": ("أبها", 18.2164, 42.5053), "ابها": ("أبها", 18.2164, 42.5053),
+        "تبوك": ("تبوك", 28.3838, 36.5550), "بريدة": ("بريدة", 26.3260, 43.9750),
+        "حائل": ("حائل", 27.5114, 41.7208), "جازان": ("جازان", 16.8892, 42.5511),
+        "ينبع": ("ينبع", 24.0895, 38.0618), "خميس مشيط": ("خميس مشيط", 18.3064, 42.7294),
+        "الباحة": ("الباحة", 20.0129, 41.4677), "نجران": ("نجران", 17.5650, 44.2289),
+        "عرعر": ("عرعر", 30.9753, 41.0381)
+    ]
+
+    static func coordinates(for input: String) -> (latitude: Double, longitude: Double)? {
+        let key = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let city = cities[key] else { return nil }
+        return (city.latitude, city.longitude)
+    }
+
+    static func displayName(for input: String) -> String? {
+        cities[input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()]?.name
     }
 }
