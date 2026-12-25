@@ -169,7 +169,7 @@ struct QuranReaderView: View {
                             }
                             Text("\(surah.number)")
                                 .font(.system(.caption, design: .rounded).weight(.bold))
-                                .foregroundStyle(MushafiTheme.forest)
+                                .foregroundStyle(MushafiTheme.gold)
                                 .frame(width: 34, height: 34)
                                 .background(MushafiTheme.gold.opacity(0.22), in: Circle())
                         }
@@ -277,13 +277,13 @@ private struct SurahReaderView: View {
                 Spacer()
                 Text("﴿\(number)﴾")
                     .font(.system(.caption, design: .serif).weight(.semibold))
-                    .foregroundStyle(MushafiTheme.forest)
+                    .foregroundStyle(MushafiTheme.gold)
                     .padding(7)
                     .background(MushafiTheme.gold.opacity(0.22), in: Circle())
             }
         }
         .padding(16)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(MushafiTheme.surface, in: RoundedRectangle(cornerRadius: 16))
         .id(refreshToken)
     }
 
