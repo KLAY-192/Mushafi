@@ -31,21 +31,16 @@ private val Muted = Color(0xFFA59D8F)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val verses = assets.open("quran/tanzil-uthmani-1.1.txt").bufferedReader().useLines {
-            it.filter { line -> line.isNotBlank() && !line.startsWith("#") }.toList()
-        }
-        setContent { MushafiApp(verses) }
+        setContent { MushafiApp() }
     }
 }
 
 @Composable
-private fun MushafiApp(verses: List<String>) {
+private fun MushafiApp() {
     var tab by remember { mutableStateOf("home") }
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("mushafi", android.content.Context.MODE_PRIVATE) }
-    var saved by remember {
-        mutableStateOf(preferences.getStringSet("saved_verses", emptySet())!!.mapNotNull { it.toIntOrNull() }.toSet())
-    }
+    var saved by remember { mutableStateOf(preferences.getStringSet("saved_verses", emptySet())?.toSet() ?: emptySet()) }
     MaterialTheme(colorScheme = darkColorScheme(background = Black, surface = Surface, primary = Gold, onPrimary = Black, onBackground = Color.White, onSurface = Color.White)) {
         Scaffold(containerColor = Black, bottomBar = {
             NavigationBar(containerColor = Surface) {
@@ -56,10 +51,10 @@ private fun MushafiApp(verses: List<String>) {
             }
         }) { padding ->
             when (tab) {
-                "quran" -> QuranScreen(verses, saved, { index ->
-                    val updated = if (index in saved) saved - index else saved + index
+                "quran" -> QuranScreen(saved, { key ->
+                    val updated = if (key in saved) saved - key else saved + key
                     saved = updated
-                    preferences.edit().putStringSet("saved_verses", updated.map { it.toString() }.toSet()).apply()
+                    preferences.edit().putStringSet("saved_verses", updated).apply()
                 }, Modifier.padding(padding))
                 "azkar" -> AzkarScreen(Modifier.padding(padding))
                 "prayer" -> PrayerSettingsScreen(Modifier.padding(padding))
@@ -108,40 +103,48 @@ private fun HomeTile(title: String, subtitle: String, symbol: String, action: ()
     }
 }
 
+private val surahNames = listOf("الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس")
+private val surahCounts = listOf(7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun QuranScreen(verses: List<String>, saved: Set<Int>, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val paper = Color(0xFFF7F0DF)
-    val ink = Color(0xFF242019)
-    Column(modifier.fillMaxSize().background(Black)) {
-        Text("القرآن الكريم", color = GoldLight, fontSize = 25.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), textAlign = TextAlign.End)
-        Text("آيات محفوظة: ${saved.size} • اضغط مرتين على الآية للحفظ", color = Muted,
-            modifier = Modifier.align(Alignment.End).padding(horizontal = 18.dp, vertical = 4.dp), fontSize = 12.sp)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp)
-                .background(paper, RoundedCornerShape(10.dp)),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            itemsIndexed(verses) { index, verse ->
-                val isSaved = index in saved
-                Text(
-                    text = verse + "  ﴿" + (index + 1) + "﴾",
-                    modifier = Modifier.fillMaxWidth()
-                        .combinedClickable(onClick = {}, onDoubleClick = { onToggle(index) })
-                        .background(if (isSaved) Color(0x223B7A55) else Color.Transparent)
-                        .padding(vertical = 5.dp, horizontal = 2.dp),
-                    color = if (isSaved) Color(0xFF276044) else ink,
-                    fontSize = 23.sp,
-                    lineHeight = 39.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Modifier=Modifier) {
+ val context=LocalContext.current
+ var chosen by remember { mutableIntStateOf(0) }
+ var verses by remember { mutableStateOf<List<String>>(emptyList()) }
+ var error by remember { mutableStateOf<String?>(null) }
+ val paper=Color(0xFFF7F0DF); val ink=Color(0xFF242019)
+ LaunchedEffect(chosen) { if(chosen>0) try {
+  val path="quran/"+chosen.toString().padStart(3,'0')+".txt"
+  val loaded=context.assets.open(path).bufferedReader(Charsets.UTF_8).useLines { it.filter(String::isNotBlank).toList() }
+  check(loaded.size==surahCounts[chosen-1]); verses=loaded; error=null
+ } catch(e:Exception) { verses=emptyList(); error="تعذر فتح سورة "+surahNames[chosen-1] } }
+ Column(modifier.fillMaxSize().background(Black)) {
+  Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+   if(chosen>0) TextButton(onClick={chosen=0}) { Text("السور",color=Gold) }
+   Spacer(Modifier.weight(1f)); Text(if(chosen==0) "القرآن الكريم" else surahNames[chosen-1],color=GoldLight,fontSize=25.sp,fontWeight=FontWeight.Bold)
+  }
+  if(chosen==0) {
+   Text("١١٤ سورة • تعمل دون إنترنت",color=Muted,modifier=Modifier.align(Alignment.End).padding(horizontal=18.dp))
+   LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    itemsIndexed(surahNames) { i,n -> Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
+     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+      Text("${surahCounts[i]} آية",color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f))
+      Column(horizontalAlignment=Alignment.End) { Text(n,color=GoldLight,fontSize=18.sp,fontWeight=FontWeight.SemiBold); Text("السورة ${i+1}",color=Muted,fontSize=11.sp) }
+      Spacer(Modifier.width(12.dp)); Text((i+1).toString(),color=Gold,fontWeight=FontWeight.Bold)
+     }
+    } }
+   }
+  } else {
+   Text("آيات محفوظة: ${saved.count { it.startsWith("$chosen:") }} • اضغط مرتين للحفظ",color=Muted,modifier=Modifier.align(Alignment.End).padding(12.dp),fontSize=12.sp)
+   if(error!=null) Text(error!!,color=Color.Red,modifier=Modifier.padding(20.dp))
+   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+    itemsIndexed(verses) { i,v -> val key="$chosen:${i+1}"; val marked=key in saved
+     Text(v+"  ﴿${i+1}﴾",Modifier.fillMaxWidth().combinedClickable(onClick={},onDoubleClick={onToggle(key)}).background(if(marked) Color(0x223B7A55) else Color.Transparent).padding(vertical=5.dp),color=if(marked) Color(0xFF276044) else ink,fontSize=23.sp,lineHeight=39.sp,textAlign=TextAlign.Center)
     }
+   }
+  }
+ }
 }
-
 private data class DhikrItem(val id: String, val text: String, val repeat: Int)
 private val dhikrGroups = linkedMapOf(
  "الصباح" to listOf(DhikrItem("m1","أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",1),DhikrItem("m2","اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.",1),DhikrItem("m3","اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت.",1),DhikrItem("m4","رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.",3),DhikrItem("m5","بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.",3),DhikrItem("m6","اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",1),DhikrItem("m7","اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.",3),DhikrItem("m8","يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين.",1),DhikrItem("m9","سبحان الله وبحمده.",100)),
