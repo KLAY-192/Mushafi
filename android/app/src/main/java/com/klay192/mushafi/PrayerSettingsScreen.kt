@@ -2,6 +2,7 @@ package com.klay192.mushafi
 
 import android.Manifest
 import android.content.Context
+import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -57,6 +58,19 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
         else status = "اسمح لمصحفي بإرسال الإشعارات من إعدادات الجهاز."
     }
 
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+            val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            try {
+                val location = manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) ?: manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                if (location != null) {
+                    selectedCity = PrayerCity("موقعي الحالي", location.latitude, location.longitude)
+                    schedule()
+                } else status = "تعذر تحديد الموقع الآن. حاول مجددًا أو اختر مدينة يدويًا."
+            } catch (_: SecurityException) { status = "تعذر الوصول إلى الموقع." }
+        } else status = "لم تسمح بالوصول للموقع؛ يمكنك اختيار المدينة يدويًا."
+    }
+
     val soundPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -81,6 +95,10 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
     ) {
         Text("مواقيت الصلاة", color = GoldLight, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("تُحسب المواقيت على الجهاز بطريقة أم القرى، وتعمل الحسابات دون إنترنت.", color = Muted)
+
+        OutlinedButton(onClick = { locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) {
+            Text("استخدم موقعي الحالي", color = GoldLight)
+        }
 
         Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
