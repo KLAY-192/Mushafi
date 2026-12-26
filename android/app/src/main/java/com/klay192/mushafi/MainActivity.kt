@@ -110,6 +110,7 @@ private val surahCounts = listOf(7,286,200,176,120,165,206,75,129,109,123,111,43
 private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Modifier=Modifier) {
  val context=LocalContext.current
  var chosen by remember { mutableIntStateOf(0) }
+ var search by remember { mutableStateOf("") }
  var verses by remember { mutableStateOf<List<String>>(emptyList()) }
  var error by remember { mutableStateOf<String?>(null) }
  val paper=Color(0xFFF7F0DF); val ink=Color(0xFF242019)
@@ -125,8 +126,12 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
   }
   if(chosen==0) {
    Text("١١٤ سورة • تعمل دون إنترنت",color=Muted,modifier=Modifier.align(Alignment.End).padding(horizontal=18.dp))
+   OutlinedTextField(value=search,onValueChange={search=it},modifier=Modifier.fillMaxWidth().padding(horizontal=12.dp, vertical=8.dp),singleLine=true,placeholder={Text("ابحث عن سورة بالاسم أو الرقم")},leadingIcon={Text("⌕")},colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Gold,unfocusedBorderColor=Surface,focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedPlaceholderColor=Muted,unfocusedPlaceholderColor=Muted))
+   val filtered=surahNames.mapIndexed { i,n -> i to n }.filter { (i,n) -> n.contains(search.trim(),ignoreCase=true) || (i+1).toString()==search.trim() }
    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-    itemsIndexed(surahNames) { i,n -> Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
+    itemsIndexed(filtered) { _, pair ->
+     val i=pair.first
+     val n=pair.second Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
      Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
       Text("${surahCounts[i]} آية",color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f))
       Column(horizontalAlignment=Alignment.End) { Text(n,color=GoldLight,fontSize=18.sp,fontWeight=FontWeight.SemiBold); Text("السورة ${i+1}",color=Muted,fontSize=11.sp) }
@@ -150,7 +155,17 @@ private val dhikrGroups = linkedMapOf(
  "الصباح" to listOf(DhikrItem("m1","أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",1),DhikrItem("m2","اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.",1),DhikrItem("m3","اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت.",1),DhikrItem("m4","رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.",3),DhikrItem("m5","بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.",3),DhikrItem("m6","اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",1),DhikrItem("m7","اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.",3),DhikrItem("m8","يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين.",1),DhikrItem("m9","سبحان الله وبحمده.",100)),
  "المساء" to listOf(DhikrItem("e1","أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",1),DhikrItem("e2","اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.",1),DhikrItem("e3","اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت.",1),DhikrItem("e4","رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.",3),DhikrItem("e5","بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.",3),DhikrItem("e6","أعوذ بكلمات الله التامات من شر ما خلق.",3),DhikrItem("e7","اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",1),DhikrItem("e8","سبحان الله وبحمده.",100)),
  "بعد الصلاة" to listOf(DhikrItem("a1","أستغفر الله.",3),DhikrItem("a2","اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.",1),DhikrItem("a3","سبحان الله.",33),DhikrItem("a4","الحمد لله.",33),DhikrItem("a5","الله أكبر.",33),DhikrItem("a6","لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",1)),
- "النوم" to listOf(DhikrItem("s1","باسمك اللهم أموت وأحيا.",1),DhikrItem("s2","اللهم قني عذابك يوم تبعث عبادك.",3),DhikrItem("s3","سبحان الله.",33),DhikrItem("s4","الحمد لله.",33),DhikrItem("s5","الله أكبر.",34))
+ "النوم" to listOf(DhikrItem("s1","باسمك اللهم أموت وأحيا.",1),DhikrItem("s2","اللهم قني عذابك يوم تبعث عبادك.",3),DhikrItem("s3","سبحان الله.",33),DhikrItem("s4","الحمد لله.",33),DhikrItem("s5","الله أكبر.",34)),
+ "الاستيقاظ" to listOf(DhikrItem("w1","الحمد لله الذي أحيانا بعدما أماتنا وإليه النشور.",1),DhikrItem("w2","لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، ولا حول ولا قوة إلا بالله.",1)),
+ "دخول الخلاء" to listOf(DhikrItem("b1","بسم الله، اللهم إني أعوذ بك من الخبث والخبائث.",1)),
+ "الخروج من الخلاء" to listOf(DhikrItem("b2","غفرانك.",1)),
+ "دخول المنزل" to listOf(DhikrItem("h1","بسم الله ولجنا، وبسم الله خرجنا، وعلى ربنا توكلنا.",1)),
+ "الخروج من المنزل" to listOf(DhikrItem("h2","بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله.",1)),
+ "المسجد" to listOf(DhikrItem("msh1","اللهم افتح لي أبواب رحمتك.",1),DhikrItem("msh2","بسم الله، والصلاة والسلام على رسول الله، اللهم إني أسألك من فضلك.",1)),
+ "الطعام" to listOf(DhikrItem("f1","بسم الله.",1),DhikrItem("f2","الحمد لله الذي أطعمني هذا ورزقنيه من غير حول مني ولا قوة.",1)),
+ "السفر" to listOf(DhikrItem("t1","الله أكبر، الله أكبر، الله أكبر، سبحان الذي سخر لنا هذا وما كنا له مقرنين وإنا إلى ربنا لمنقلبون.",1),DhikrItem("t2","اللهم إنا نسألك في سفرنا هذا البر والتقوى، ومن العمل ما ترضى.",1)),
+ "الكرب" to listOf(DhikrItem("d1","لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم.",1),DhikrItem("d2","اللهم رحمتك أرجو، فلا تكلني إلى نفسي طرفة عين، وأصلح لي شأني كله، لا إله إلا أنت.",1)),
+ "المطر" to listOf(DhikrItem("r1","اللهم صيبًا نافعًا.",1),DhikrItem("r2","مُطرنا بفضل الله ورحمته.",1))
 )
 @Composable
 private fun AzkarScreen(modifier: Modifier = Modifier) {
