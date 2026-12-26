@@ -10,6 +10,7 @@ struct PrayerTimesView: View {
     @AppStorage("mushafi.prayer.longitude") private var savedLongitude = 0.0
     @AppStorage("mushafi.prayer.city") private var savedCity = ""
     @AppStorage("mushafi.prayer.hasLocation") private var hasSavedLocation = false
+    @AppStorage("mushafi.prayer.autoLocation") private var autoUpdateLocation = false
     @AppStorage("mushafi.prayer.alertMode") private var alertMode = "normal"
     @AppStorage("mushafi.prayer.customSoundFile") private var customSoundFile = ""
     @AppStorage("mushafi.prayer.enabled.fajr") private var fajrEnabled = true
@@ -58,6 +59,14 @@ struct PrayerTimesView: View {
             }
 
             Section("اختر المدينة") {
+                Toggle("تحديث موقعي تلقائيًا عند فتح الصفحة", isOn: $autoUpdateLocation)
+                    .onChange(of: autoUpdateLocation) { enabled in
+                        if enabled {
+                            selectedCoordinate = nil
+                            locationManager.requestLocation()
+                            statusMessage = "سيتم تحديث المدينة تلقائيًا بعد السماح بالوصول للموقع."
+                        }
+                    }
                 HStack {
                     TextField("مثال: الطائف أو جدة", text: $cityQuery)
                         .multilineTextAlignment(.trailing)
@@ -177,11 +186,15 @@ struct PrayerTimesView: View {
                 refreshPrayerTimes()
                 statusMessage = "تم تحميل آخر مدينة محفوظة؛ الحساب متاح دون إنترنت."
             }
-            locationManager.requestLocation()
+            if autoUpdateLocation { locationManager.requestLocation() }
         }
         .onChange(of: scenePhase) { phase in
             guard phase == .active else { return }
             refreshPrayerTimes()
+            if autoUpdateLocation {
+                selectedCoordinate = nil
+                locationManager.requestLocation()
+            }
             if let coordinate {
                 Task {
                     await PrayerNotificationManager.refreshIfAuthorized(latitude: coordinate.latitude, longitude: coordinate.longitude)
@@ -195,7 +208,7 @@ struct PrayerTimesView: View {
             }
         }
         .onChange(of: locationManager.location) { location in
-            guard let location, selectedCoordinate == nil else { return }
+            guard let location, autoUpdateLocation || selectedCoordinate == nil else { return }
             savedLatitude = location.coordinate.latitude
             savedLongitude = location.coordinate.longitude
             savedCity = "موقعي الحالي"
