@@ -54,6 +54,8 @@ object PrayerAlarmScheduler {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.edit()
             .putString("city", city.name)
+            .putFloat("latitude", city.latitude.toFloat())
+            .putFloat("longitude", city.longitude.toFloat())
             .putBoolean("adhan_mode", adhanMode)
             .putString("sound_uri", soundUri.orEmpty())
             .putStringSet("enabled_prayers", enabled)
@@ -125,7 +127,10 @@ object PrayerAlarmScheduler {
     fun rescheduleSaved(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val cityName = prefs.getString("city", null) ?: return
-        val city = PrayerCity.all.firstOrNull { it.name == cityName } ?: return
+        val lat = prefs.getFloat("latitude", Float.NaN).toDouble()
+        val lon = prefs.getFloat("longitude", Float.NaN).toDouble()
+        val city = if (lat.isFinite() && lon.isFinite()) PrayerCity(cityName, lat, lon)
+            else PrayerCity.all.firstOrNull { it.name == cityName } ?: return
         val enabled = prefs.getStringSet("enabled_prayers", setOf("fajr", "dhuhr", "asr", "maghrib", "isha"))
             ?: setOf("fajr", "dhuhr", "asr", "maghrib", "isha")
         schedule(context, city, prefs.getBoolean("adhan_mode", false), prefs.getString("sound_uri", null), enabled)
