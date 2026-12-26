@@ -51,7 +51,8 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
     }
     var cityMenu by remember { mutableStateOf(false) }
     var autoLocation by remember { mutableStateOf(prefs.getBoolean("auto_location", false)) }
-    var status by remember { mutableStateOf("") }\n    var pendingTestDelay by remember { mutableIntStateOf(5) }
+    var status by remember { mutableStateOf("") }
+    var pendingTestDelay by remember { mutableIntStateOf(5) }
 
     val schedule = {
         PrayerAlarmScheduler.schedule(context, selectedCity, adhanMode, soundUri, enabled)
@@ -197,16 +198,7 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                         color = PrayerMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Button(
-                        onClick = {
-                            if (soundUri == null) status = "اختر ملف الصوت أولًا."
-                            else {
-                                PrayerAlarmScheduler.scheduleTest(context, true, soundUri)
-                                status = "تم جدولة تجربة الصوت بعد خمس ثوانٍ."
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = PrayerGold, contentColor = PrayerBlack)
-                    ) { Text("تجربة صوت الأذان") }
+
                 }
             }
         }
