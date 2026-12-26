@@ -119,7 +119,7 @@ struct PrayerTimesView: View {
 
                 if alertMode == "adhan" {
                     VStack(alignment: .trailing, spacing: 8) {
-                        Text(customSoundFile.isEmpty ? "لم يُستورد صوت أذان بعد" : "الصوت المختار: \\(customSoundFile)")
+                        Text(customSoundFile.isEmpty ? "لم يُستورد صوت أذان بعد" : "الصوت المختار: \(customSoundFile)")
                             .font(.subheadline).foregroundStyle(.secondary)
                         Button { isImportingSound = true } label: {
                             Label("اختيار ملف صوت للقارئ", systemImage: "music.note").frame(maxWidth: .infinity)
@@ -265,14 +265,14 @@ struct PrayerTimesView: View {
             let soundsDirectory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("Sounds", isDirectory: true)
             try FileManager.default.createDirectory(at: soundsDirectory, withIntermediateDirectories: true)
-            let safeName = "MushafiAdhan.\\(ext)"
+            let safeName = "MushafiAdhan.\(ext)"
             let destination = soundsDirectory.appendingPathComponent(safeName)
             if FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.removeItem(at: destination) }
             try FileManager.default.copyItem(at: source, to: destination)
             customSoundFile = safeName
             statusMessage = "تم استيراد الصوت بنجاح. اضغط «حفظ وجدولة تنبيهات الصلاة» لتطبيقه."
         } catch {
-            statusMessage = "تعذر استيراد الملف الصوتي: \\(error.localizedDescription)"
+            statusMessage = "تعذر استيراد الملف الصوتي: \(error.localizedDescription)"
         }
     }
 
