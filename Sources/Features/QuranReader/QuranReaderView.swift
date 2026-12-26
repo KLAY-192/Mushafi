@@ -278,9 +278,13 @@ private struct SurahReaderView: View {
     }
 
     private func loadVerses() {
-        guard let url = Bundle.main.url(forResource: "tanzil-uthmani-1.1", withExtension: "txt"),
+        // XcodeGen may place directory resources in a nested Quran folder,
+        // while an explicitly declared file is copied to the bundle root.
+        let resourceURL = Bundle.main.url(forResource: "tanzil-uthmani-1.1", withExtension: "txt")
+            ?? Bundle.main.resourceURL?.appendingPathComponent("Quran/tanzil-uthmani-1.1.txt")
+        guard let url = resourceURL,
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            loadError = "ملف النص المحلي غير موجود داخل التطبيق."
+            loadError = "ملف النص المحلي غير موجود داخل التطبيق. أعد تثبيت أحدث إصدار بعد اكتمال البناء."
             return
         }
         let allVerses = text.components(separatedBy: .newlines)
