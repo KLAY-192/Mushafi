@@ -124,8 +124,20 @@ struct PrayerTimesView: View {
                         Button { isImportingSound = true } label: {
                             Label("اختيار ملف صوت للقارئ", systemImage: "music.note").frame(maxWidth: .infinity)
                         }
-                        Text("اختر ملفًا تملك حق استخدامه. يجب أن يكون بصيغة CAF أو AIFF أو WAV أو MP3، وألا تتجاوز مدته 30 ثانية.")
+                        Text("اختر ملفًا تملك حق استخدامه. يجب أن يكون بصيغة CAF أو AIFF أو WAV، وألا تتجاوز مدته 30 ثانية.")
                             .font(.caption).foregroundStyle(.secondary)
+                        Button {
+                            Task {
+                                do {
+                                    try await PrayerNotificationManager.scheduleTestAdhanSound()
+                                    statusMessage = "تم جدولة تجربة الصوت بعد خمس ثوانٍ."
+                                } catch {
+                                    statusMessage = error.localizedDescription
+                                }
+                            }
+                        } label: {
+                            Label("تجربة صوت الأذان", systemImage: "play.circle").frame(maxWidth: .infinity)
+                        }
                     }
                 }
 
@@ -151,7 +163,7 @@ struct PrayerTimesView: View {
                 Section { Text(error).font(.footnote).foregroundStyle(.red) }
             }
             Section {
-                Text("تُحسب المواقيت على الجهاز بطريقة أم القرى وبإحداثيات المدينة المحفوظة. لا يحتاج الحساب إلى اتصال بالإنترنت. البحث عن المدن غير الموجودة في قائمة المدن السريعة قد يحتاج الإنترنت. إشعارات الصلاة تستخدم صوت تنبيه iOS الافتراضي؛ لا يمكن ضمان تشغيل الأذان كاملًا من إشعار محلي، خصوصًا مع نمط الصامت أو التركيز.")
+                Text("تُحسب المواقيت على الجهاز بطريقة أم القرى وبإحداثيات المدينة المحفوظة. لا يحتاج الحساب إلى اتصال بالإنترنت. صوت الأذان المختار يعمل كصوت إشعار قصير فقط؛ iOS لا يشغّل الأذان الكامل من تنبيه محلي، وقد تؤثر إعدادات الصامت والتركيز ومستوى الصوت على التنبيه.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -248,7 +260,7 @@ struct PrayerTimesView: View {
     private func importAdhanSound(_ result: Result<[URL], Error>) async {
         do {
             guard let source = try result.get().first else { return }
-            let allowedExtensions = ["caf", "aiff", "aif", "wav", "mp3"]
+            let allowedExtensions = ["caf", "aiff", "wav"]
             let ext = source.pathExtension.lowercased()
             guard allowedExtensions.contains(ext) else {
                 statusMessage = "صيغة الملف غير مدعومة. استخدم CAF أو AIFF أو WAV أو MP3."
