@@ -110,13 +110,13 @@ enum PrayerNotificationManager {
 
         let defaults = UserDefaults.standard
         let alertMode = defaults.string(forKey: "mushafi.prayer.alertMode") ?? "normal"
-        let reciter = defaults.string(forKey: "mushafi.prayer.reciter") ?? "mishary"
-        let soundName = customAdhanSound(for: reciter)
+        let soundName = customAdhanSound()
 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let now = Date()
-        let safeDays = min(max(daysAhead, 1), 12)
+        // Leave room under iOS pending-notification limits for Azkar and daily tips.
+        let safeDays = min(max(daysAhead, 1), 7)
 
         for dayOffset in 0..<safeDays {
             guard let day = calendar.date(byAdding: .day, value: dayOffset, to: now),
@@ -126,7 +126,7 @@ enum PrayerNotificationManager {
                     on: day
                   ) else { continue }
 
-            for prayer in prayers where prayer.date > now {
+            for prayer in prayers where prayer.date > now && isPrayerEnabled(prayer.id, defaults: defaults) {
                 let content = UNMutableNotificationContent()
                 content.title = "حان الآن وقت صلاة \(prayer.title)"
                 content.body = "مصحفي • حيّ على الصلاة"
@@ -151,18 +151,20 @@ enum PrayerNotificationManager {
         }
     }
 
-    private static func customAdhanSound(for reciter: String) -> UNNotificationSound {
-        let file: String
-        switch reciter {
-        case "sudais": file = "adhan_sudais.caf"
-        case "ali_jaber": file = "adhan_ali_jaber.caf"
-        default: file = "adhan_mishary.caf"
-        }
-        let name = (file as NSString).deletingPathExtension
-        let ext = (file as NSString).pathExtension
-        guard Bundle.main.url(forResource: name, withExtension: ext) != nil else {
-            return .default
-        }
+    private static func isPrayerEnabled(_ prayerID: String, defaults: UserDefaults) -> Bool {
+        let key = "mushafi.prayer.enabled.\(prayerID)"
+        // Existing installations default to all five prayers enabled.
+        guard defaults.object(forKey: key) != nil else { return true }
+        return defaults.bool(forKey: key)
+    }
+
+    private static func customAdhanSound() -> UNNotificationSound {
+        let file = UserDefaults.standard.string(forKey: "mushafi.prayer.customSoundFile") ?? ""
+        guard !file.isEmpty else { return .default }
+        let soundsDirectory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Sounds", isDirectory: true)
+        let soundURL = soundsDirectory.appendingPathComponent(file)
+        guard FileManager.default.fileExists(atPath: soundURL.path) else { return .default }
         return UNNotificationSound(named: UNNotificationSoundName(rawValue: file))
     }
 
