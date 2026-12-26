@@ -21,6 +21,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 
+private val PrayerGoldLight = Color(0xFFF4DDA9)
+private val PrayerGold = Color(0xFFDCB870)
+private val PrayerMuted = Color(0xFFA59D8F)
+private val PrayerSurface = Color(0xFF171719)
+private val PrayerBlack = Color(0xFF09090B)
+
 private val PrayerNames = listOf(
     "fajr" to "الفجر",
     "dhuhr" to "الظهر",
@@ -45,7 +51,7 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
     }
     var cityMenu by remember { mutableStateOf(false) }
     var autoLocation by remember { mutableStateOf(prefs.getBoolean("auto_location", false)) }
-    var status by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }\n    var pendingTestDelay by remember { mutableIntStateOf(5) }
 
     val schedule = {
         PrayerAlarmScheduler.schedule(context, selectedCity, adhanMode, soundUri, enabled)
@@ -77,6 +83,27 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
         if (autoLocation) locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
+
+    val testNotificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            PrayerAlarmScheduler.scheduleTest(context, adhanMode, soundUri, pendingTestDelay)
+            status = "سيصل الإشعار التجريبي بعد ${pendingTestDelay} ثوانٍ."
+        } else status = "اسمح لمصحفي بإرسال الإشعارات لتجربة التنبيه."
+    }
+
+    val requestTest: (Int) -> Unit = { seconds ->
+        pendingTestDelay = seconds
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) testNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else {
+            PrayerAlarmScheduler.scheduleTest(context, adhanMode, soundUri, seconds)
+            status = "تم جدولة الإشعار التجريبي بعد ${seconds} ثوانٍ."
+        }
+    }
+
     val soundPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -99,24 +126,40 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("مواقيت الصلاة", color = GoldLight, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("تُحسب المواقيت على الجهاز بطريقة أم القرى، وتعمل الحسابات دون إنترنت.", color = Muted)
+        Text("مواقيت الصلاة", color = PrayerGoldLight, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("تُحسب المواقيت على الجهاز بطريقة أم القرى، وتعمل الحسابات دون إنترنت.", color = PrayerMuted)
 
         OutlinedButton(onClick = { locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) {
-            Text("استخدم موقعي الحالي", color = GoldLight)
+            Text("استخدم موقعي الحالي", color = PrayerGoldLight)
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("تحديث موقعي تلقائيًا عند فتح صفحة الصلاة", color = Color.White, modifier = Modifier.weight(1f))
             Switch(checked = autoLocation, onCheckedChange = { autoLocation = it })
         }
-        Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
+
+        Card(colors = CardDefaults.cardColors(containerColor = PrayerSurface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
-                Text("المدينة", color = Gold, fontWeight = FontWeight.Bold)
+                Text("اختبار الإشعار", color = PrayerGold, fontWeight = FontWeight.Bold)
+                Text("سيظهر إشعار تجريبي بعد المدة المحددة، باستخدام نوع الصوت المختار.", color = PrayerMuted)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = { requestTest(5) }, modifier = Modifier.weight(1f)) {
+                        Text("تجربة بعد 5 ثوانٍ", color = PrayerGoldLight)
+                    }
+                    OutlinedButton(onClick = { requestTest(10) }, modifier = Modifier.weight(1f)) {
+                        Text("تجربة بعد 10 ثوانٍ", color = PrayerGoldLight)
+                    }
+                }
+            }
+        }
+
+        Card(colors = CardDefaults.cardColors(containerColor = PrayerSurface)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
+                Text("المدينة", color = PrayerGold, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Box {
                     OutlinedButton(onClick = { cityMenu = true }) {
-                        Text(selectedCity.name, color = GoldLight)
+                        Text(selectedCity.name, color = PrayerGoldLight)
                     }
                     DropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
                         PrayerCity.all.forEach { city ->
@@ -130,9 +173,9 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
+        Card(colors = CardDefaults.cardColors(containerColor = PrayerSurface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
-                Text("نوع التنبيه", color = Gold, fontWeight = FontWeight.Bold)
+                Text("نوع التنبيه", color = PrayerGold, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("إشعار عادي", color = Color.White)
                     RadioButton(selected = !adhanMode, onClick = { adhanMode = false })
@@ -144,14 +187,14 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                 if (adhanMode) {
                     Text(
                         if (soundUri == null) "لم يتم اختيار صوت بعد" else "تم اختيار ملف صوت مخصص",
-                        color = Muted
+                        color = PrayerMuted
                     )
                     OutlinedButton(onClick = { soundPicker.launch(arrayOf("audio/*")) }) {
-                        Text("اختيار صوت من الجهاز", color = GoldLight)
+                        Text("اختيار صوت من الجهاز", color = PrayerGoldLight)
                     }
                     Text(
                         "اختر ملفًا تملك حق استخدامه. يفضّل أن يكون قصيرًا بصيغة صوتية شائعة. قد تختلف طريقة تشغيل الصوت حسب إصدار أندرويد وإعدادات الإشعارات.",
-                        color = Muted,
+                        color = PrayerMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Button(
@@ -162,15 +205,15 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                                 status = "تم جدولة تجربة الصوت بعد خمس ثوانٍ."
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = PrayerGold, contentColor = PrayerBlack)
                     ) { Text("تجربة صوت الأذان") }
                 }
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
+        Card(colors = CardDefaults.cardColors(containerColor = PrayerSurface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
-                Text("تفعيل التنبيه لكل صلاة", color = Gold, fontWeight = FontWeight.Bold)
+                Text("تفعيل التنبيه لكل صلاة", color = PrayerGold, fontWeight = FontWeight.Bold)
                 PrayerNames.forEach { (id, name) ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
                         Text(name, color = Color.White)
@@ -197,16 +240,16 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                 } else schedule()
             },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
+            colors = ButtonDefaults.buttonColors(containerColor = PrayerGold, contentColor = PrayerBlack)
         ) {
             Text("حفظ وجدولة تنبيهات الصلاة", fontWeight = FontWeight.Bold)
         }
 
-        if (status.isNotBlank()) Text(status, color = GoldLight, modifier = Modifier.fillMaxWidth())
+        if (status.isNotBlank()) Text(status, color = PrayerGoldLight, modifier = Modifier.fillMaxWidth())
 
         Text(
             "ملاحظة: أندرويد قد يؤخر بعض التنبيهات حسب وضع توفير البطارية وإعدادات الشركة المصنّعة. تأكد من السماح بالإشعارات والصوت لمصحفي.",
-            color = Muted,
+            color = PrayerMuted,
             style = MaterialTheme.typography.bodySmall
         )
     }
