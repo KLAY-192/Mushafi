@@ -29,7 +29,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         CODE_SIGN_STYLE: Automatic
     resources:
-      - path: Resources/Quran/tanzil-uthmani-1.1.txt
+      - path: Resources/Quran
     dependencies:
       - package: Adhan
         product: Adhan

@@ -278,28 +278,19 @@ private struct SurahReaderView: View {
     }
 
     private func loadVerses() {
-        // XcodeGen may place directory resources in a nested Quran folder,
-        // while an explicitly declared file is copied to the bundle root.
-        let resourceURL = Bundle.main.url(forResource: "tanzil-uthmani-1.1", withExtension: "txt")
-            ?? Bundle.main.resourceURL?.appendingPathComponent("Quran/tanzil-uthmani-1.1.txt")
+        let fileName = String(format: "%03d", surah.number)
+        let resourceURL = Bundle.main.url(forResource: fileName, withExtension: "txt", subdirectory: "Quran")
+            ?? Bundle.main.url(forResource: fileName, withExtension: "txt")
         guard let url = resourceURL,
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            loadError = "ملف النص المحلي غير موجود داخل التطبيق. أعد تثبيت أحدث إصدار بعد اكتمال البناء."
+            loadError = "ملف سورة \(surah.name) غير موجود داخل التطبيق."
             return
         }
-        let allVerses = text.components(separatedBy: .newlines)
-            .filter { !$0.isEmpty && !$0.hasPrefix("#") }
-        guard allVerses.count == 6236, verseCounts.count == 114,
-              verseCounts.reduce(0, +) == 6236 else {
-            loadError = "تعذر التحقق من اكتمال نص القرآن وبيانات السور."
+        let surahVerses = text.components(separatedBy: .newlines).filter { !$0.isEmpty }
+        guard surahVerses.count == surah.verses else {
+            loadError = "تعذر التحقق من اكتمال سورة \(surah.name)."
             return
         }
-        let start = verseCounts.prefix(surah.number - 1).reduce(0, +)
-        let end = start + surah.verses
-        guard end <= allVerses.count else {
-            loadError = "بيانات السورة غير مكتملة."
-            return
-        }
-        verses = Array(allVerses[start..<end])
+        verses = surahVerses
     }
 }
