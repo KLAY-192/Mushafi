@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -146,7 +147,7 @@ object PrayerAlarmScheduler {
                 ).apply {
                     description = "تنبيهات أوقات الصلاة من تطبيق مصحفي"
                     setSound(
-                        if (adhanMode && !soundUri.isNullOrBlank()) Uri.parse(soundUri) else null,
+                        if (adhanMode && !soundUri.isNullOrBlank()) Uri.parse(soundUri) else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
                     )
                 }
