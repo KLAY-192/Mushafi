@@ -1,5 +1,7 @@
 import SwiftUI
 import CoreLocation
+import UniformTypeIdentifiers
+import AVFoundation
 
 struct PrayerTimesView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -9,7 +11,12 @@ struct PrayerTimesView: View {
     @AppStorage("mushafi.prayer.city") private var savedCity = ""
     @AppStorage("mushafi.prayer.hasLocation") private var hasSavedLocation = false
     @AppStorage("mushafi.prayer.alertMode") private var alertMode = "normal"
-    @AppStorage("mushafi.prayer.reciter") private var selectedReciter = "mishary"
+    @AppStorage("mushafi.prayer.customSoundFile") private var customSoundFile = ""
+    @AppStorage("mushafi.prayer.enabled.fajr") private var fajrEnabled = true
+    @AppStorage("mushafi.prayer.enabled.dhuhr") private var dhuhrEnabled = true
+    @AppStorage("mushafi.prayer.enabled.asr") private var asrEnabled = true
+    @AppStorage("mushafi.prayer.enabled.maghrib") private var maghribEnabled = true
+    @AppStorage("mushafi.prayer.enabled.isha") private var ishaEnabled = true
 
     @State private var prayerTimes: [PrayerTimeItem] = []
     @State private var statusMessage: String?
@@ -18,6 +25,7 @@ struct PrayerTimesView: View {
     @State private var selectedCoordinate: CLLocationCoordinate2D?
     @State private var isSearchingCity = false
     @State private var isScheduling = false
+    @State private var isImportingSound = false
 
     private var coordinate: CLLocationCoordinate2D? {
         if let selectedCoordinate { return selectedCoordinate }
@@ -102,13 +110,38 @@ struct PrayerTimesView: View {
                 }
             }
 
-            Section {
+            Section("إعدادات تنبيه الأذان") {
+                Picker("نوع التنبيه", selection: $alertMode) {
+                    Text("إشعار عادي").tag("normal")
+                    Text("أذان بصوت أختاره").tag("adhan")
+                }
+                .pickerStyle(.navigationLink)
+
+                if alertMode == "adhan" {
+                    VStack(alignment: .trailing, spacing: 8) {
+                        Text(customSoundFile.isEmpty ? "لم يُستورد صوت أذان بعد" : "الصوت المختار: \\(customSoundFile)")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        Button { isImportingSound = true } label: {
+                            Label("اختيار ملف صوت للقارئ", systemImage: "music.note").frame(maxWidth: .infinity)
+                        }
+                        Text("اختر ملفًا تملك حق استخدامه. يجب أن يكون بصيغة CAF أو AIFF أو WAV أو MP3، وألا تتجاوز مدته 30 ثانية.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+
+                Toggle("الفجر", isOn: $fajrEnabled)
+                Toggle("الظهر", isOn: $dhuhrEnabled)
+                Toggle("العصر", isOn: $asrEnabled)
+                Toggle("المغرب", isOn: $maghribEnabled)
+                Toggle("العشاء", isOn: $ishaEnabled)
+
                 Button { Task { await enableNotifications() } } label: {
                     HStack {
                         if isScheduling { ProgressView().padding(.leading, 6) }
-                        Label("تفعيل تنبيهات الصلاة للأيام القادمة", systemImage: "bell.badge")
+                        Label("حفظ وجدولة تنبيهات الصلاة", systemImage: "bell.badge")
                     }.frame(maxWidth: .infinity)
-                }.disabled(coordinate == nil || isScheduling)
+                }
+                .disabled(coordinate == nil || isScheduling || (alertMode == "adhan" && customSoundFile.isEmpty))
             }
 
             if let statusMessage {
@@ -123,6 +156,9 @@ struct PrayerTimesView: View {
             }
         }
         .navigationTitle("مواقيت الصلاة")
+        .fileImporter(isPresented: $isImportingSound, allowedContentTypes: [.audio], allowsMultipleSelection: false) { result in
+            Task { await importAdhanSound(result) }
+        }
         .environment(\.layoutDirection, .rightToLeft)
         .onAppear {
             if hasSavedLocation {
@@ -209,12 +245,44 @@ struct PrayerTimesView: View {
     }
 
     @MainActor
+    private func importAdhanSound(_ result: Result<[URL], Error>) async {
+        do {
+            guard let source = try result.get().first else { return }
+            let allowedExtensions = ["caf", "aiff", "aif", "wav", "mp3"]
+            let ext = source.pathExtension.lowercased()
+            guard allowedExtensions.contains(ext) else {
+                statusMessage = "صيغة الملف غير مدعومة. استخدم CAF أو AIFF أو WAV أو MP3."
+                return
+            }
+            let hasAccess = source.startAccessingSecurityScopedResource()
+            defer { if hasAccess { source.stopAccessingSecurityScopedResource() } }
+            let asset = AVURLAsset(url: source)
+            let duration = CMTimeGetSeconds(try await asset.load(.duration))
+            guard duration.isFinite, duration > 0, duration <= 30 else {
+                statusMessage = "مدة الصوت يجب ألا تتجاوز 30 ثانية حتى يقبله iOS كصوت إشعار."
+                return
+            }
+            let soundsDirectory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Sounds", isDirectory: true)
+            try FileManager.default.createDirectory(at: soundsDirectory, withIntermediateDirectories: true)
+            let safeName = "MushafiAdhan.\\(ext)"
+            let destination = soundsDirectory.appendingPathComponent(safeName)
+            if FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.removeItem(at: destination) }
+            try FileManager.default.copyItem(at: source, to: destination)
+            customSoundFile = safeName
+            statusMessage = "تم استيراد الصوت بنجاح. اضغط «حفظ وجدولة تنبيهات الصلاة» لتطبيقه."
+        } catch {
+            statusMessage = "تعذر استيراد الملف الصوتي: \\(error.localizedDescription)"
+        }
+    }
+
+    @MainActor
     private func enableNotifications() async {
         guard let coordinate else { return }
         isScheduling = true
         defer { isScheduling = false }
         do {
-            try await PrayerNotificationManager.scheduleUpcoming(latitude: coordinate.latitude, longitude: coordinate.longitude, daysAhead: 12)
+            try await PrayerNotificationManager.scheduleUpcoming(latitude: coordinate.latitude, longitude: coordinate.longitude, daysAhead: 7)
             statusMessage = "تم تفعيل إشعارات الصلوات وجدولتها للأيام القادمة. يجدد مصحفي الجدول عند فتح التطبيق."
         } catch {
             statusMessage = error.localizedDescription
