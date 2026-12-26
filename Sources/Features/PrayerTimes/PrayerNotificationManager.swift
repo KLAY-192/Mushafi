@@ -40,6 +40,19 @@ enum PrayerNotificationManager {
         try await center.add(request)
     }
 
+    static func scheduleTestAdhanSound() async throws {
+        try await requestPermission()
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["mushafi.test.adhan"])
+        let content = UNMutableNotificationContent()
+        content.title = "مصحفي — تجربة صوت الأذان"
+        content.body = "هذا اختبار للصوت الذي اخترته."
+        content.sound = customAdhanSound()
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        let request = UNNotificationRequest(identifier: "mushafi.test.adhan", content: content, trigger: trigger)
+        try await center.add(request)
+    }
+
     static func scheduleDailyReminders(azkarEnabled: Bool, tipsEnabled: Bool) async throws {
         try await requestPermission()
         let center = UNUserNotificationCenter.current()
