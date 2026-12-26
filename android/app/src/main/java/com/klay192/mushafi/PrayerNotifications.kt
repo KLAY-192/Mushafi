@@ -13,6 +13,8 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -116,12 +118,10 @@ object PrayerAlarmScheduler {
             putExtra(EXTRA_TITLE, "مصحفي — تجربة صوت الأذان")
             putExtra(EXTRA_BODY, "هذا اختبار للصوت الذي اخترته.")
         }
-        val pending = PendingIntent.getBroadcast(
-            context, 87001, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        Handler(Looper.getMainLooper()).postDelayed(
+            { context.sendBroadcast(intent) },
+            delaySeconds.coerceIn(5, 10) * 1000L
         )
-        val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {\n            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delaySeconds.coerceIn(5, 10) * 1000L, pending)\n        } else {\n            alarms.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delaySeconds.coerceIn(5, 10) * 1000L, pending)\n        }
     }
 
     fun rescheduleSaved(context: Context) {
