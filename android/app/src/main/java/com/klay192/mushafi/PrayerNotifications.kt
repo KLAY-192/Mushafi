@@ -18,7 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.batoulapps.adhan.CalculationMethod
 import com.batoulapps.adhan.Coordinates
-import com.batoulapps.adhan.DateComponents
+import com.batoulapps.adhan.data.DateComponents
 import com.batoulapps.adhan.PrayerTimes
 import java.util.Calendar
 import java.util.Date
@@ -72,7 +72,7 @@ object PrayerAlarmScheduler {
         repeat(7) { offset ->
             calendar.timeInMillis = now
             calendar.add(Calendar.DAY_OF_YEAR, offset)
-            val date = DateComponents.from(calendar.time)
+            val date = DateComponents(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH))
             val times = PrayerTimes(coordinates, date, parameters)
             val entries = listOf(
                 Triple("fajr", "الفجر", times.fajr),
@@ -107,7 +107,7 @@ object PrayerAlarmScheduler {
         }
     }
 
-    fun scheduleTest(context: Context, adhanMode: Boolean, soundUri: String?) {
+    fun scheduleTest(context: Context, adhanMode: Boolean, soundUri: String?, delaySeconds: Int = 5) {
         val channelId = channelId(adhanMode, soundUri)
         createChannel(context, channelId, adhanMode, soundUri)
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
@@ -121,7 +121,7 @@ object PrayerAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarms.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 5000, pending)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {\n            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delaySeconds.coerceIn(5, 10) * 1000L, pending)\n        } else {\n            alarms.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delaySeconds.coerceIn(5, 10) * 1000L, pending)\n        }
     }
 
     fun rescheduleSaved(context: Context) {
