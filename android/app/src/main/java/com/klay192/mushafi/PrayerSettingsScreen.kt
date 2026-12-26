@@ -44,6 +44,7 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
             ?.toSet() ?: PrayerNames.map { it.first }.toSet())
     }
     var cityMenu by remember { mutableStateOf(false) }
+    var autoLocation by remember { mutableStateOf(prefs.getBoolean("auto_location", false)) }
     var status by remember { mutableStateOf("") }
 
     val schedule = {
@@ -69,6 +70,11 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                 } else status = "تعذر تحديد الموقع الآن. حاول مجددًا أو اختر مدينة يدويًا."
             } catch (_: SecurityException) { status = "تعذر الوصول إلى الموقع." }
         } else status = "لم تسمح بالوصول للموقع؛ يمكنك اختيار المدينة يدويًا."
+    }
+
+    LaunchedEffect(autoLocation) {
+        prefs.edit().putBoolean("auto_location", autoLocation).apply()
+        if (autoLocation) locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
     val soundPicker = rememberLauncherForActivityResult(
@@ -100,6 +106,10 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
             Text("استخدم موقعي الحالي", color = GoldLight)
         }
 
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("تحديث موقعي تلقائيًا عند فتح صفحة الصلاة", color = Color.White, modifier = Modifier.weight(1f))
+            Switch(checked = autoLocation, onCheckedChange = { autoLocation = it })
+        }
         Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
                 Text("المدينة", color = Gold, fontWeight = FontWeight.Bold)
