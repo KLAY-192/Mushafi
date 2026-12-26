@@ -52,6 +52,7 @@ private fun MushafiApp(verses: List<String>) {
                 NavigationBarItem(selected = tab == "home", onClick = { tab = "home" }, icon = { Text("⌂") }, label = { Text("الرئيسية") })
                 NavigationBarItem(selected = tab == "quran", onClick = { tab = "quran" }, icon = { Text("۞") }, label = { Text("القرآن") })
                 NavigationBarItem(selected = tab == "azkar", onClick = { tab = "azkar" }, icon = { Text("✧") }, label = { Text("الأذكار") })
+                NavigationBarItem(selected = tab == "prayer", onClick = { tab = "prayer" }, icon = { Text("◷") }, label = { Text("الصلاة") })
             }
         }) { padding ->
             when (tab) {
@@ -61,14 +62,15 @@ private fun MushafiApp(verses: List<String>) {
                     preferences.edit().putStringSet("saved_verses", updated.map { it.toString() }.toSet()).apply()
                 }, Modifier.padding(padding))
                 "azkar" -> AzkarScreen(Modifier.padding(padding))
-                else -> HomeScreen({ tab = "quran" }, { tab = "azkar" }, Modifier.padding(padding))
+                "prayer" -> PrayerSettingsScreen(Modifier.padding(padding))
+                else -> HomeScreen({ tab = "quran" }, { tab = "azkar" }, { tab = "prayer" }, Modifier.padding(padding))
             }
         }
     }
 }
 
 @Composable
-private fun HomeScreen(onQuran: () -> Unit, onAzkar: () -> Unit, modifier: Modifier = Modifier) {
+private fun HomeScreen(onQuran: () -> Unit, onAzkar: () -> Unit, onPrayer: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().background(Black).padding(20.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {
@@ -88,7 +90,7 @@ private fun HomeScreen(onQuran: () -> Unit, onAzkar: () -> Unit, modifier: Modif
         }
         HomeTile("القرآن الكريم", "تصفح القرآن دون إنترنت", "۞", onQuran)
         HomeTile("الأذكار", "الصباح والمساء وبعد الصلاة والنوم", "✧", onAzkar)
-        HomeTile("مواقيت الصلاة", "تضاف في المرحلة التالية", "◷", {})
+        HomeTile("مواقيت الصلاة", "المواقيت وتنبيهات الأذان", "◷", onPrayer)
     }
 }
 
