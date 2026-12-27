@@ -14,8 +14,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-      - path: Resources/Quran
-        type: folder
+      - path: Resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.klay192.mushafi
