@@ -188,7 +188,7 @@ struct QuranReaderView: View {
             selectedPage = min(max(lastPage, 1), 604)
             selectedSurahNumber = lastSurah
         }
-        .environment(\\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .rightToLeft)
     }
 
     private var searchSection: some View {
@@ -276,7 +276,7 @@ struct QuranReaderView: View {
                 Section("اختر موضع القراءة") {
                     HStack(alignment: .center, spacing: 12) {
                         Picker("الصفحة", selection: $selectedPage) {
-                            ForEach(1...604, id: \\.self) { page in
+                            ForEach(1..<605, id: \.self) { page in
                                 Text("صفحة \\(page)").tag(page)
                             }
                         }
