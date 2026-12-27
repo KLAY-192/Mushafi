@@ -133,7 +133,7 @@ struct PrayerTimesView: View {
                         Button { isImportingSound = true } label: {
                             Label("اختيار ملف صوت للقارئ", systemImage: "music.note").frame(maxWidth: .infinity)
                         }
-                        Text("اختر ملفًا تملك حق استخدامه. يجب أن يكون بصيغة CAF أو AIFF أو WAV، وألا تتجاوز مدته 30 ثانية.")
+                        Text("اختر ملفًا تملك حق استخدامه بصيغة CAF أو AIFF أو WAV. في iPhone يجب أن يكون صوت الإشعار أقصر من 30 ثانية؛ الأذان الكامل لا يمكن تشغيله كاملًا كصوت إشعار.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button {
                             Task {
@@ -203,8 +203,14 @@ struct PrayerTimesView: View {
             }
         }
         .task {
+            var scheduledDay = Calendar.current.startOfDay(for: .now)
             while !Task.isCancelled {
                 refreshPrayerTimes()
+                let today = Calendar.current.startOfDay(for: .now)
+                if today != scheduledDay {
+                    scheduledDay = today
+                    refreshPrayerNotificationsIfAuthorized()
+                }
                 try? await Task.sleep(for: .seconds(60))
             }
         }
@@ -290,7 +296,7 @@ struct PrayerTimesView: View {
             let allowedExtensions = ["caf", "aiff", "wav"]
             let ext = source.pathExtension.lowercased()
             guard allowedExtensions.contains(ext) else {
-                statusMessage = "صيغة الملف غير مدعومة. استخدم CAF أو AIFF أو WAV أو MP3."
+                statusMessage = "صيغة الملف غير مدعومة. استخدم CAF أو AIFF أو WAV."
                 return
             }
             let hasAccess = source.startAccessingSecurityScopedResource()
