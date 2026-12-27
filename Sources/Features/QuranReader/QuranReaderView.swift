@@ -174,147 +174,177 @@ struct QuranReaderView: View {
 
     var body: some View {
         List {
-            Section {
-                Button {
-                    selectedPage = min(max(lastPage, 1), 604)
-                    selectedSurahNumber = lastSurah
-                    showFinder = true
-                } label: {
-                    Label("بحث عن سورة أو صفحة", systemImage: "magnifyingglass")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.vertical, 7)
-                }
-            }
-            Section {
-                if let surah = surahs.first(where: { $0.number == lastSurah }) {
-                    NavigationLink {
-                        SurahReaderView(surah: surah, startAt: lastAyah, pageStarts: pageStarts)
-                    } label: {
-                        VStack(alignment: .trailing, spacing: 5) {
-                            Label("متابعة القراءة", systemImage: "bookmark.fill").font(.headline)
-                            Text("سورة \(surah.name) • الآية \(lastAyah)")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.vertical, 5)
-                    }
-                }
-            }
-            Section("السور") {
-                ForEach(filteredSurahs) { surah in
-                    NavigationLink {
-                        SurahReaderView(surah: surah, startAt: 1, pageStarts: pageStarts)
-                    } label: {
-                        HStack {
-                            Text("\(surah.verses) آية")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 3) {
-                                Text(surah.name).font(.headline)
-                                Text("السورة \(surah.number)")
-                                    .font(.caption2).foregroundStyle(.secondary)
-                            }
-                            Text("\(surah.number)")
-                                .font(.system(.caption, design: .rounded).weight(.bold))
-                                .foregroundStyle(MushafiTheme.gold)
-                                .frame(width: 34, height: 34)
-                                .background(MushafiTheme.gold.opacity(0.22), in: Circle())
-                        }
-                        .padding(.vertical, 3)
-                    }
-                }
-            }
-            Section {
-                VStack(alignment: .trailing, spacing: 6) {
-                    Text("مصدر النص").font(.caption.bold())
-                    Text("النص العثماني من مشروع Tanzil، محفوظ داخل التطبيق للقراءة دون إنترنت، دون تعديل.")
-                        .font(.caption2).foregroundStyle(.secondary)
-                    Link("Tanzil.net — الترخيص والتحديثات",
-                         destination: URL(string: "https://tanzil.net/docs/Text_License")!)
-                        .font(.caption2)
-                    Text("فهرس صفحات مصحف المدينة (604 صفحة) من مشروع Mushaf-Learning/quran-text بترخيص CC BY-SA 4.0.")
-                        .font(.caption2).foregroundStyle(.secondary)
-                    Link("مصدر فهرس الصفحات والترخيص",
-                         destination: URL(string: "https://github.com/Mushaf-Learning/quran-text")!)
-                        .font(.caption2)
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            }
+            searchSection
+            continueSection
+            surahsSection
+            sourceSection
         }
         .searchable(text: $searchText, prompt: "ابحث عن سورة")
         .navigationTitle("القرآن الكريم")
         .sheet(isPresented: $showFinder) {
-            NavigationStack {
-                Form {
-                    Section("اختر موضع القراءة") {
-                        HStack(alignment: .center, spacing: 12) {
-                            Picker("الصفحة", selection: $selectedPage) {
-                                ForEach(1...604, id: \.self) { page in
-                                    Text("صفحة \(page)").tag(page)
-                                }
-                            }
-                            .pickerStyle(.wheel)
-                            .frame(maxWidth: .infinity)
-
-                            Picker("السورة", selection: $selectedSurahNumber) {
-                                ForEach(surahs) { surah in
-                                    Text(surah.name).tag(surah.number)
-                                }
-                            }
-                            .pickerStyle(.wheel)
-                            .frame(maxWidth: .infinity)
-                        }
-                        .frame(height: 150)
-                    }
-                    if let start = pageStarts.first(where: { $0.page == selectedPage }),
-                       let surah = surahs.first(where: { $0.number == start.sura }) {
-                        Section {
-                            Text("الصفحة \(selectedPage) تبدأ من سورة \(surah.name) — الآية \(start.aya)")
-                                .font(.subheadline)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                        }
-                    }
-                    Section {
-                        if let surah = surahs.first(where: { $0.number == selectedSurahNumber }) {
-                            NavigationLink {
-                                SurahReaderView(
-                                    surah: surah,
-                                    startAt: selectedStartAyah,
-                                    pageStarts: pageStarts
-                                )
-                            } label: {
-                                Text("فتح موضع القراءة")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                        }
-                    }
-                }
-                .navigationTitle("بحث عن سورة أو صفحة")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button("إغلاق") { showFinder = false }
-                    }
-                }
-                .onChange(of: selectedPage) { page in
-                    if let start = pageStarts.first(where: { $0.page == page }) {
-                        selectedSurahNumber = start.sura
-                    }
-                }
-                .onChange(of: selectedSurahNumber) { number in
-                    if let firstPage = pageStarts.first(where: { $0.sura == number }) {
-                        selectedPage = firstPage.page
-                    }
-                }
-            }
+            finderSheet
         }
         .onAppear {
             selectedPage = min(max(lastPage, 1), 604)
             selectedSurahNumber = lastSurah
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\\.layoutDirection, .rightToLeft)
+    }
+
+    private var searchSection: some View {
+        Section {
+            Button {
+                selectedPage = min(max(lastPage, 1), 604)
+                selectedSurahNumber = lastSurah
+                showFinder = true
+            } label: {
+                Label("بحث عن سورة أو صفحة", systemImage: "magnifyingglass")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.vertical, 7)
+            }
+        }
+    }
+
+    private var continueSection: some View {
+        Section {
+            if let surah = surahs.first(where: { $0.number == lastSurah }) {
+                NavigationLink {
+                    SurahReaderView(surah: surah, startAt: lastAyah, pageStarts: pageStarts)
+                } label: {
+                    VStack(alignment: .trailing, spacing: 5) {
+                        Label("متابعة القراءة", systemImage: "bookmark.fill").font(.headline)
+                        Text("سورة \\(surah.name) • الآية \\(lastAyah)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.vertical, 5)
+                }
+            }
+        }
+    }
+
+    private var surahsSection: some View {
+        Section("السور") {
+            ForEach(filteredSurahs) { surah in
+                NavigationLink {
+                    SurahReaderView(surah: surah, startAt: 1, pageStarts: pageStarts)
+                } label: {
+                    HStack {
+                        Text("\\(surah.verses) آية")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text(surah.name).font(.headline)
+                            Text("السورة \\(surah.number)")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                        Text("\\(surah.number)")
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(MushafiTheme.gold)
+                            .frame(width: 34, height: 34)
+                            .background(MushafiTheme.gold.opacity(0.22), in: Circle())
+                    }
+                    .padding(.vertical, 3)
+                }
+            }
+        }
+    }
+
+    private var sourceSection: some View {
+        Section {
+            VStack(alignment: .trailing, spacing: 6) {
+                Text("مصدر النص").font(.caption.bold())
+                Text("النص العثماني من مشروع Tanzil، محفوظ داخل التطبيق للقراءة دون إنترنت، دون تعديل.")
+                    .font(.caption2).foregroundStyle(.secondary)
+                Link("Tanzil.net — الترخيص والتحديثات",
+                     destination: URL(string: "https://tanzil.net/docs/Text_License")!)
+                    .font(.caption2)
+                Text("فهرس صفحات مصحف المدينة (604 صفحة) من مشروع Mushaf-Learning/quran-text بترخيص CC BY-SA 4.0.")
+                    .font(.caption2).foregroundStyle(.secondary)
+                Link("مصدر فهرس الصفحات والترخيص",
+                     destination: URL(string: "https://github.com/Mushaf-Learning/quran-text")!)
+                    .font(.caption2)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private var finderSheet: some View {
+        NavigationStack {
+            Form {
+                Section("اختر موضع القراءة") {
+                    HStack(alignment: .center, spacing: 12) {
+                        Picker("الصفحة", selection: $selectedPage) {
+                            ForEach(1...604, id: \\.self) { page in
+                                Text("صفحة \\(page)").tag(page)
+                            }
+                        }
+                        .pickerStyle(.wheel)
+                        .frame(maxWidth: .infinity)
+
+                        Picker("السورة", selection: $selectedSurahNumber) {
+                            ForEach(surahs) { surah in
+                                Text(surah.name).tag(surah.number)
+                            }
+                        }
+                        .pickerStyle(.wheel)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .frame(height: 150)
+                }
+
+                pageInformationSection
+                openReadingSection
+            }
+            .navigationTitle("بحث عن سورة أو صفحة")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("إغلاق") { showFinder = false }
+                }
+            }
+            .onChange(of: selectedPage) { page in
+                if let start = pageStarts.first(where: { $0.page == page }) {
+                    selectedSurahNumber = start.sura
+                }
+            }
+            .onChange(of: selectedSurahNumber) { number in
+                if let firstPage = pageStarts.first(where: { $0.sura == number }) {
+                    selectedPage = firstPage.page
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var pageInformationSection: some View {
+        if let start = pageStarts.first(where: { $0.page == selectedPage }),
+           let surah = surahs.first(where: { $0.number == start.sura }) {
+            Section {
+                Text("الصفحة \\(selectedPage) تبدأ من سورة \\(surah.name) — الآية \\(start.aya)")
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+    }
+
+    private var openReadingSection: some View {
+        Section {
+            if let surah = surahs.first(where: { $0.number == selectedSurahNumber }) {
+                NavigationLink {
+                    SurahReaderView(
+                        surah: surah,
+                        startAt: selectedStartAyah,
+                        pageStarts: pageStarts
+                    )
+                } label: {
+                    Text("فتح موضع القراءة")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+        }
     }
 
     private var selectedStartAyah: Int {
