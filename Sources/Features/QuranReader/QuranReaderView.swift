@@ -7,11 +7,26 @@ private struct MushafPageStart: Decodable, Identifiable {
     var id: Int { page }
 
     static func load() -> [MushafPageStart] {
-        guard let url = Bundle.main.url(forResource: "pages", withExtension: "json", subdirectory: "Quran"),
-              let data = try? Data(contentsOf: url),
-              let pages = try? JSONDecoder().decode([MushafPageStart].self, from: data),
-              pages.count == 604 else { return [] }
-        return pages
+        var candidates: [URL] = []
+        if let url = Bundle.main.url(forResource: "pages", withExtension: "json", subdirectory: "Quran") {
+            candidates.append(url)
+        }
+        if let url = Bundle.main.url(forResource: "pages", withExtension: "json") {
+            candidates.append(url)
+        }
+        if let root = Bundle.main.resourceURL,
+           let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+            for case let url as URL in enumerator where url.lastPathComponent == "pages.json" {
+                candidates.append(url)
+            }
+        }
+        for url in candidates {
+            guard let data = try? Data(contentsOf: url),
+                  let pages = try? JSONDecoder().decode([MushafPageStart].self, from: data),
+                  pages.count == 604 else { continue }
+            return pages
+        }
+        return []
     }
 }
 
