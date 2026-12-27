@@ -450,22 +450,22 @@ private struct SurahReaderView: View {
                     }
                     .padding(.horizontal, 19)
                     .frame(maxWidth: .infinity)
-                    .background(Color(red: 0.98, green: 0.96, blue: 0.89))
+                    .background(Color(red: 0.985, green: 0.975, blue: 0.935))
                     .overlay {
                         RoundedRectangle(cornerRadius: 3)
-                            .stroke(Color(red: 0.68, green: 0.56, blue: 0.34), lineWidth: 1)
+                            .stroke(MushafiTheme.gold, lineWidth: 1.2)
                             .padding(6)
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 2)
-                            .stroke(Color(red: 0.82, green: 0.75, blue: 0.59), lineWidth: 0.7)
+                            .stroke(MushafiTheme.gold.opacity(0.45), lineWidth: 0.7)
                             .padding(10)
                     }
                     .padding(.horizontal, 10)
                     .padding(.bottom, 24)
                 }
             }
-            .background(Color(red: 0.91, green: 0.87, blue: 0.77).ignoresSafeArea())
+            .background(MushafiTheme.background.ignoresSafeArea())
             .onAppear {
                 loadVerses()
                 saveProgress(for: startAt)
