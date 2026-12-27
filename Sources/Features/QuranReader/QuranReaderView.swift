@@ -218,6 +218,11 @@ struct QuranReaderView: View {
                     Link("Tanzil.net — الترخيص والتحديثات",
                          destination: URL(string: "https://tanzil.net/docs/Text_License")!)
                         .font(.caption2)
+                    Text("فهرس صفحات مصحف المدينة (604 صفحة) من مشروع Mushaf-Learning/quran-text بترخيص CC BY-SA 4.0.")
+                        .font(.caption2).foregroundStyle(.secondary)
+                    Link("مصدر فهرس الصفحات والترخيص",
+                         destination: URL(string: "https://github.com/Mushaf-Learning/quran-text")!)
+                        .font(.caption2)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
