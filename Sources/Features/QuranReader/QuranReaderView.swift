@@ -174,7 +174,7 @@ struct QuranReaderView: View {
             Section {
                 if let surah = surahs.first(where: { $0.number == lastSurah }) {
                     NavigationLink {
-                        SurahReaderView(surah: surah, startAt: lastAyah)
+                        SurahReaderView(surah: surah, startAt: lastAyah, pageStarts: pageStarts)
                     } label: {
                         VStack(alignment: .trailing, spacing: 5) {
                             Label("متابعة القراءة", systemImage: "bookmark.fill").font(.headline)
@@ -189,7 +189,7 @@ struct QuranReaderView: View {
             Section("السور") {
                 ForEach(filteredSurahs) { surah in
                     NavigationLink {
-                        SurahReaderView(surah: surah, startAt: 1)
+                        SurahReaderView(surah: surah, startAt: 1, pageStarts: pageStarts)
                     } label: {
                         HStack {
                             Text("\(surah.verses) آية")
