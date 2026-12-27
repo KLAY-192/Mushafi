@@ -179,8 +179,17 @@ struct QuranReaderView: View {
             surahsSection
             sourceSection
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(MushafiTheme.background.ignoresSafeArea())
+        .tint(MushafiTheme.gold)
+        .foregroundStyle(.white)
+        .listRowBackground(MushafiTheme.surface)
         .searchable(text: $searchText, prompt: "ابحث عن سورة")
         .navigationTitle("القرآن الكريم")
+        .toolbarBackground(MushafiTheme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showFinder) {
             finderSheet
         }
@@ -299,6 +308,11 @@ struct QuranReaderView: View {
             }
             .navigationTitle("بحث عن سورة أو صفحة")
             .navigationBarTitleDisplayMode(.inline)
+            .tint(MushafiTheme.gold)
+            .preferredColorScheme(.dark)
+            .toolbarBackground(MushafiTheme.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("إغلاق") { showFinder = false }
