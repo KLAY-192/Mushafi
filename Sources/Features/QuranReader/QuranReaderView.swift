@@ -1,5 +1,20 @@
 import SwiftUI
 
+private struct MushafPageStart: Decodable, Identifiable {
+    let page: Int
+    let sura: Int
+    let aya: Int
+    var id: Int { page }
+
+    static func load() -> [MushafPageStart] {
+        guard let url = Bundle.main.url(forResource: "pages", withExtension: "json", subdirectory: "Quran"),
+              let data = try? Data(contentsOf: url),
+              let pages = try? JSONDecoder().decode([MushafPageStart].self, from: data),
+              pages.count == 604 else { return [] }
+        return pages
+    }
+}
+
 private struct SurahInfo: Identifiable {
     let number: Int
     let name: String
@@ -9,8 +24,14 @@ private struct SurahInfo: Identifiable {
 
 struct QuranReaderView: View {
     @State private var searchText = ""
+    @State private var showFinder = false
+    @State private var selectedPage = 1
+    @State private var selectedSurahNumber = 1
     @AppStorage("mushafi.quran.lastSurah") private var lastSurah = 1
     @AppStorage("mushafi.quran.lastAyah") private var lastAyah = 1
+    @AppStorage("mushafi.quran.lastPage") private var lastPage = 1
+
+    private let pageStarts = MushafPageStart.load()
 
     private let surahs: [SurahInfo] = [
         SurahInfo(number: 1, name: "الفاتحة", verses: 7),
@@ -139,6 +160,18 @@ struct QuranReaderView: View {
     var body: some View {
         List {
             Section {
+                Button {
+                    selectedPage = min(max(lastPage, 1), 604)
+                    selectedSurahNumber = lastSurah
+                    showFinder = true
+                } label: {
+                    Label("بحث عن سورة أو صفحة", systemImage: "magnifyingglass")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.vertical, 7)
+                }
+            }
+            Section {
                 if let surah = surahs.first(where: { $0.number == lastSurah }) {
                     NavigationLink {
                         SurahReaderView(surah: surah, startAt: lastAyah)
@@ -191,15 +224,93 @@ struct QuranReaderView: View {
         }
         .searchable(text: $searchText, prompt: "ابحث عن سورة")
         .navigationTitle("القرآن الكريم")
+        .sheet(isPresented: $showFinder) {
+            NavigationStack {
+                Form {
+                    Section("اختر موضع القراءة") {
+                        HStack(alignment: .center, spacing: 12) {
+                            Picker("الصفحة", selection: $selectedPage) {
+                                ForEach(1...604, id: \.self) { page in
+                                    Text("صفحة \(page)").tag(page)
+                                }
+                            }
+                            .pickerStyle(.wheel)
+                            .frame(maxWidth: .infinity)
+
+                            Picker("السورة", selection: $selectedSurahNumber) {
+                                ForEach(surahs) { surah in
+                                    Text(surah.name).tag(surah.number)
+                                }
+                            }
+                            .pickerStyle(.wheel)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .frame(height: 150)
+                    }
+                    if let start = pageStarts.first(where: { $0.page == selectedPage }),
+                       let surah = surahs.first(where: { $0.number == start.sura }) {
+                        Section {
+                            Text("الصفحة \(selectedPage) تبدأ من سورة \(surah.name) — الآية \(start.aya)")
+                                .font(.subheadline)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
+                    Section {
+                        if let surah = surahs.first(where: { $0.number == selectedSurahNumber }) {
+                            NavigationLink {
+                                SurahReaderView(
+                                    surah: surah,
+                                    startAt: selectedStartAyah,
+                                    pageStarts: pageStarts
+                                )
+                            } label: {
+                                Text("فتح موضع القراءة")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("بحث عن سورة أو صفحة")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button("إغلاق") { showFinder = false }
+                    }
+                }
+                .onChange(of: selectedPage) { page in
+                    if let start = pageStarts.first(where: { $0.page == page }) {
+                        selectedSurahNumber = start.sura
+                    }
+                }
+                .onChange(of: selectedSurahNumber) { number in
+                    if let firstPage = pageStarts.first(where: { $0.sura == number }) {
+                        selectedPage = firstPage.page
+                    }
+                }
+            }
+        }
+        .onAppear {
+            selectedPage = min(max(lastPage, 1), 604)
+            selectedSurahNumber = lastSurah
+        }
         .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private var selectedStartAyah: Int {
+        pageStarts.first(where: { $0.page == selectedPage && $0.sura == selectedSurahNumber })?.aya
+            ?? pageStarts.first(where: { $0.sura == selectedSurahNumber })?.aya
+            ?? 1
     }
 }
 
 private struct SurahReaderView: View {
     let surah: SurahInfo
     let startAt: Int
+    let pageStarts: [MushafPageStart]
     @AppStorage("mushafi.quran.lastSurah") private var lastSurah = 1
     @AppStorage("mushafi.quran.lastAyah") private var lastAyah = 1
+    @AppStorage("mushafi.quran.lastPage") private var lastPage = 1
     @State private var verses: [String] = []
     @State private var loadError: String?
     @State private var refreshToken = UUID()
@@ -307,8 +418,7 @@ private struct SurahReaderView: View {
             .background(Color(red: 0.91, green: 0.87, blue: 0.77).ignoresSafeArea())
             .onAppear {
                 loadVerses()
-                lastSurah = surah.number
-                lastAyah = startAt
+                saveProgress(for: startAt)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                     proxy.scrollTo(startAt, anchor: .top)
                 }
@@ -340,14 +450,24 @@ private struct SurahReaderView: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        .onAppear {
+            saveProgress(for: number)
+        }
         .onTapGesture(count: 2) {
             UserDefaults.standard.set(!saved, forKey: memorizedKey(number))
-            lastSurah = surah.number
-            lastAyah = number
+            saveProgress(for: number)
             refreshToken = UUID()
         }
         .id(refreshToken)
         .accessibilityHint(saved ? "اضغط مرتين لإلغاء الحفظ" : "اضغط مرتين لحفظ الآية")
+    }
+
+    private func saveProgress(for ayah: Int) {
+        lastSurah = surah.number
+        lastAyah = ayah
+        lastPage = pageStarts.last(where: {
+            $0.sura < surah.number || ($0.sura == surah.number && $0.aya <= ayah)
+        })?.page ?? 1
     }
 
     private func memorizedKey(_ number: Int) -> String {
