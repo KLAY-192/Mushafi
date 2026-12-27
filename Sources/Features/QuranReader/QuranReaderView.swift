@@ -215,31 +215,96 @@ private struct SurahReaderView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 14) {
-                    VStack(spacing: 6) {
-                        Text("سُورَةُ \(surah.name)")
-                            .font(.system(size: 29, weight: .semibold, design: .serif))
-                        Text("الآيات المحفوظة: \(memorizedCount) من \(surah.verses)")
-                            .font(.caption).foregroundStyle(.secondary)
-                        ProgressView(value: Double(memorizedCount), total: Double(surah.verses))
-                            .tint(MushafiTheme.forest)
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("مُصْحَفِي")
+                            .font(.system(size: 13, weight: .semibold, design: .serif))
+                        Spacer()
+                        Text("سورة \(surah.name)")
+                            .font(.system(size: 13, weight: .medium, design: .serif))
+                        Spacer()
+                        Text("\(surah.number) / ١١٤")
+                            .font(.system(size: 12, design: .serif))
                     }
-                    .padding(18)
-                    .frame(maxWidth: .infinity)
-                    .background(MushafiTheme.gold.opacity(0.15), in: RoundedRectangle(cornerRadius: 18))
+                    .foregroundStyle(Color(red: 0.35, green: 0.29, blue: 0.19))
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 12)
 
-                    if let loadError {
-                        Text(loadError).foregroundStyle(.red).padding()
-                    } else {
-                        ForEach(Array(verses.enumerated()), id: \.offset) { index, text in
-                            verseCard(number: index + 1, text: text)
-                                .id(index + 1)
+                    VStack(spacing: 18) {
+                        VStack(spacing: 8) {
+                            Text("سُورَةُ \(surah.name)")
+                                .font(.system(size: 28, weight: .semibold, design: .serif))
+                                .foregroundStyle(Color(red: 0.22, green: 0.19, blue: 0.14))
+                            HStack(spacing: 8) {
+                                Rectangle().frame(height: 1)
+                                Text("۞").font(.system(size: 18))
+                                Rectangle().frame(height: 1)
+                            }
+                            .foregroundStyle(Color(red: 0.62, green: 0.49, blue: 0.27))
+                            .frame(maxWidth: 190)
                         }
+                        .padding(.top, 18)
+
+                        if surah.number != 1 && surah.number != 9 {
+                            Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+                                .font(.system(size: 25, weight: .medium, design: .serif))
+                                .foregroundStyle(Color(red: 0.25, green: 0.22, blue: 0.17))
+                                .padding(.vertical, 8)
+                        }
+
+                        if let loadError {
+                            VStack(spacing: 8) {
+                                Image(systemName: "exclamationmark.triangle")
+                                Text(loadError)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .foregroundStyle(.red)
+                            .padding(20)
+                        } else if verses.isEmpty {
+                            ProgressView("جارٍ تحميل السورة…")
+                                .tint(Color(red: 0.48, green: 0.37, blue: 0.20))
+                                .padding(28)
+                        } else {
+                            LazyVStack(spacing: 17) {
+                                ForEach(Array(verses.enumerated()), id: \.offset) { index, text in
+                                    verseLine(number: index + 1, text: text)
+                                        .id(index + 1)
+                                }
+                            }
+                            .padding(.horizontal, 8)
+                        }
+
+                        HStack(spacing: 8) {
+                            Rectangle().frame(height: 1)
+                            Text("۞").font(.system(size: 16))
+                            Rectangle().frame(height: 1)
+                        }
+                        .foregroundStyle(Color(red: 0.62, green: 0.49, blue: 0.27))
+                        .padding(.top, 12)
+
+                        Text("الآيات المحفوظة: \(memorizedCount) من \(surah.verses)")
+                            .font(.caption)
+                            .foregroundStyle(Color(red: 0.43, green: 0.37, blue: 0.27))
+                            .padding(.bottom, 18)
                     }
+                    .padding(.horizontal, 19)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(red: 0.98, green: 0.96, blue: 0.89))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 3)
+                            .stroke(Color(red: 0.68, green: 0.56, blue: 0.34), lineWidth: 1)
+                            .padding(6)
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 2)
+                            .stroke(Color(red: 0.82, green: 0.75, blue: 0.59), lineWidth: 0.7)
+                            .padding(10)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 24)
                 }
-                .padding(16)
             }
-            .background(MushafiTheme.paper.ignoresSafeArea())
+            .background(Color(red: 0.91, green: 0.87, blue: 0.77).ignoresSafeArea())
             .onAppear {
                 loadVerses()
                 lastSurah = surah.number
@@ -250,27 +315,39 @@ private struct SurahReaderView: View {
             }
         }
         .navigationTitle(surah.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Text("الجزء")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
         .environment(\.layoutDirection, .rightToLeft)
     }
 
-    private func verseCard(number: Int, text: String) -> some View {
+    private func verseLine(number: Int, text: String) -> some View {
         let saved = UserDefaults.standard.bool(forKey: memorizedKey(number))
-        return Text("\(text)  ﴿\(number)﴾")
-            .font(.system(size: 25, weight: .regular, design: .serif))
-            .lineSpacing(13)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .foregroundStyle(saved ? MushafiTheme.forest : MushafiTheme.goldLight)
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
-            .onTapGesture(count: 2) {
-                UserDefaults.standard.set(!saved, forKey: memorizedKey(number))
-                lastSurah = surah.number
-                lastAyah = number
-                refreshToken = UUID()
-            }
-            .accessibilityHint(saved ? "اضغط مرتين لإلغاء الحفظ" : "اضغط مرتين لحفظ الآية")
-            .id(refreshToken)
+        return HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(text)
+                .font(.system(size: 25, weight: .regular, design: .serif))
+                .lineSpacing(13)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(saved ? Color(red: 0.24, green: 0.39, blue: 0.29) : Color(red: 0.19, green: 0.17, blue: 0.13))
+            Text("﴿\(number)﴾")
+                .font(.system(size: 18, weight: .medium, design: .serif))
+                .foregroundStyle(Color(red: 0.57, green: 0.43, blue: 0.22))
+                .fixedSize()
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) {
+            UserDefaults.standard.set(!saved, forKey: memorizedKey(number))
+            lastSurah = surah.number
+            lastAyah = number
+            refreshToken = UUID()
+        }
+        .id(refreshToken)
+        .accessibilityHint(saved ? "اضغط مرتين لإلغاء الحفظ" : "اضغط مرتين لحفظ الآية")
     }
 
     private func memorizedKey(_ number: Int) -> String {
@@ -279,18 +356,49 @@ private struct SurahReaderView: View {
 
     private func loadVerses() {
         let fileName = String(format: "%03d", surah.number)
-        let resourceURL = Bundle.main.url(forResource: fileName, withExtension: "txt", subdirectory: "Quran")
-            ?? Bundle.main.url(forResource: fileName, withExtension: "txt")
-        guard let url = resourceURL,
+        let bundles = [Bundle.main] + Bundle.allBundles + Bundle.allFrameworks
+        var candidates: [URL] = []
+
+        for bundle in bundles {
+            if let url = bundle.url(forResource: fileName, withExtension: "txt", subdirectory: "Quran") {
+                candidates.append(url)
+            }
+            if let url = bundle.url(forResource: fileName, withExtension: "txt") {
+                candidates.append(url)
+            }
+            if let root = bundle.resourceURL {
+                candidates.append(root.appendingPathComponent("Quran", isDirectory: true)
+                    .appendingPathComponent("\(fileName).txt"))
+                candidates.append(root.appendingPathComponent("\(fileName).txt"))
+                if let enumerator = FileManager.default.enumerator(
+                    at: root,
+                    includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles]
+                ) {
+                    for case let url as URL in enumerator where url.lastPathComponent == "\(fileName).txt" {
+                        candidates.append(url)
+                        break
+                    }
+                }
+            }
+        }
+
+        guard let url = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            loadError = "ملف سورة \(surah.name) غير موجود داخل التطبيق."
+            loadError = "ملف سورة \(surah.name) غير موجود داخل التطبيق. أعد تثبيت أحدث نسخة بعد اكتمال البناء."
             return
         }
-        let surahVerses = text.components(separatedBy: .newlines).filter { !$0.isEmpty }
+
+        let surahVerses = text.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+
         guard surahVerses.count == surah.verses else {
-            loadError = "تعذر التحقق من اكتمال سورة \(surah.name)."
+            loadError = "ملف سورة \(surah.name) موجود، لكن عدد آياته لا يطابق العدد المعتمد."
             return
         }
+
         verses = surahVerses
+        loadError = nil
     }
 }
