@@ -316,7 +316,7 @@ private struct SurahReaderView: View {
         }
         .navigationTitle(surah.name)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Text("الجزء")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
