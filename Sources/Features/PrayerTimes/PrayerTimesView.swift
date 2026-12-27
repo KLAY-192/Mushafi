@@ -184,6 +184,7 @@ struct PrayerTimesView: View {
         .onAppear {
             if hasSavedLocation {
                 refreshPrayerTimes()
+                refreshPrayerNotificationsIfAuthorized()
                 statusMessage = "تم تحميل آخر مدينة محفوظة؛ الحساب متاح دون إنترنت."
             }
             if autoUpdateLocation { locationManager.requestLocation() }
@@ -214,6 +215,7 @@ struct PrayerTimesView: View {
             savedCity = "موقعي الحالي"
             hasSavedLocation = true
             refreshPrayerTimes()
+            refreshPrayerNotificationsIfAuthorized()
             statusMessage = "تم حفظ موقعك على الجهاز. ستعمل المواقيت دون إنترنت."
         }
     }
@@ -227,6 +229,7 @@ struct PrayerTimesView: View {
         savedCity = city
         hasSavedLocation = true
         refreshPrayerTimes()
+        refreshPrayerNotificationsIfAuthorized()
         statusMessage = "تم اختيار \(city) وحفظ إحداثياتها. الحساب يعمل الآن دون إنترنت."
     }
 
@@ -258,6 +261,7 @@ struct PrayerTimesView: View {
             savedCity = selectedCityName ?? query
             hasSavedLocation = true
             refreshPrayerTimes()
+            refreshPrayerNotificationsIfAuthorized()
             statusMessage = "تم حفظ إحداثيات \(savedCity). ستعمل المواقيت لاحقًا دون إنترنت."
         } catch {
             statusMessage = "تعذر البحث عبر الإنترنت. اختر مدينة من قائمة المدن السريعة؛ فهي تعمل دون إنترنت."
@@ -267,6 +271,16 @@ struct PrayerTimesView: View {
     private func refreshPrayerTimes() {
         guard let coordinate else { return }
         prayerTimes = PrayerTimesCalculator.calculate(latitude: coordinate.latitude, longitude: coordinate.longitude) ?? []
+    }
+
+    private func refreshPrayerNotificationsIfAuthorized() {
+        guard let coordinate else { return }
+        Task {
+            await PrayerNotificationManager.refreshIfAuthorized(
+                latitude: coordinate.latitude,
+                longitude: coordinate.longitude
+            )
+        }
     }
 
     @MainActor
