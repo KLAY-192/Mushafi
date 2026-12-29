@@ -166,7 +166,7 @@ fun PrayerSettingsScreen(modifier: Modifier = Modifier) {
                         PrayerCity.all.forEach { city ->
                             DropdownMenuItem(
                                 text = { Text(city.name) },
-                                onClick = { selectedCity = city; cityMenu = false }
+                                onClick = { selectedCity = city; cityMenu = false; autoLocation = false; prefs.edit().putBoolean("auto_location", false).apply() }
                             )
                         }
                     }
