@@ -84,7 +84,7 @@ fun MushafiHomeDashboard(onQuran: () -> Unit, onAzkar: () -> Unit, onPrayer: () 
     }
 
     LaunchedEffect(Unit) {
-        while (true) { now = System.currentTimeMillis(); delay(30_000) }
+        while (true) { now = System.currentTimeMillis(); delay(1_000) }
     }
     LaunchedEffect(Unit) {
         if (prefs.getBoolean("auto_location", false) &&
