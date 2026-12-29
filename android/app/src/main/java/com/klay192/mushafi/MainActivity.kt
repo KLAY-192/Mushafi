@@ -131,7 +131,8 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
     itemsIndexed(filtered) { _, pair ->
      val i=pair.first
-     val n=pair.second Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
+     val n=pair.second
+     Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
      Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
       Text("${surahCounts[i]} آية",color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f))
       Column(horizontalAlignment=Alignment.End) { Text(n,color=GoldLight,fontSize=18.sp,fontWeight=FontWeight.SemiBold); Text("السورة ${i+1}",color=Muted,fontSize=11.sp) }
