@@ -58,7 +58,7 @@ private fun MushafiApp() {
                 }, Modifier.padding(padding))
                 "azkar" -> AzkarScreen(Modifier.padding(padding))
                 "prayer" -> PrayerSettingsScreen(Modifier.padding(padding))
-                else -> HomeScreen({ tab = "quran" }, { tab = "azkar" }, { tab = "prayer" }, Modifier.padding(padding))
+                else -> MushafiHomeDashboard({ tab = "quran" }, { tab = "azkar" }, { tab = "prayer" }, Modifier.padding(padding))
             }
         }
     }
