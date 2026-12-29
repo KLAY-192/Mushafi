@@ -184,6 +184,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         try {
             NotificationManagerCompat.from(context).notify(intent.action.hashCode(), notification)
         } catch (_: SecurityException) { }
+        // Keep the rolling prayer schedule filled after each delivered prayer alarm.
+        PrayerAlarmScheduler.rescheduleSaved(context)
     }
 }
 
