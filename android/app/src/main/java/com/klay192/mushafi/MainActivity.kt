@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -143,7 +144,7 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
   } else {
    Text("آيات محفوظة: ${saved.count { it.startsWith("$chosen:") }} • اضغط مرتين للحفظ",color=Muted,modifier=Modifier.align(Alignment.End).padding(12.dp),fontSize=12.sp)
    if(error!=null) Text(error!!,color=Color.Red,modifier=Modifier.padding(20.dp))
-   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)).then(Modifier.padding(1.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)).border(1.dp, Color(0xFF6E737B), RoundedCornerShape(10.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
     itemsIndexed(verses) { i,v -> val key="$chosen:${i+1}"; val marked=key in saved
      Text(v+"  ﴿${i+1}﴾",Modifier.fillMaxWidth().combinedClickable(onClick={},onDoubleClick={onToggle(key)}).background(if(marked) Color(0x223B7A55) else Color.Transparent).padding(vertical=5.dp),color=if(marked) Color(0xFF276044) else ink,fontSize=23.sp,lineHeight=39.sp,textAlign=TextAlign.Center)
     }
