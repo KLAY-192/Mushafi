@@ -44,11 +44,11 @@ private fun MushafiApp() {
     var saved by remember { mutableStateOf(preferences.getStringSet("saved_verses", emptySet())?.toSet() ?: emptySet()) }
     MaterialTheme(colorScheme = darkColorScheme(background = Black, surface = Surface, primary = Gold, onPrimary = Black, onBackground = Color.White, onSurface = Color.White)) {
         Scaffold(containerColor = Black, bottomBar = {
-            NavigationBar(containerColor = Surface) {
-                NavigationBarItem(selected = tab == "home", onClick = { tab = "home" }, icon = { Text("⌂") }, label = { Text("الرئيسية") })
-                NavigationBarItem(selected = tab == "quran", onClick = { tab = "quran" }, icon = { Text("۞") }, label = { Text("القرآن") })
-                NavigationBarItem(selected = tab == "azkar", onClick = { tab = "azkar" }, icon = { Text("✧") }, label = { Text("الأذكار") })
-                NavigationBarItem(selected = tab == "prayer", onClick = { tab = "prayer" }, icon = { Text("◷") }, label = { Text("الصلاة") })
+            NavigationBar(containerColor = Color(0xFF101114), contentColor = Gold, tonalElevation = 0.dp) {
+                NavigationBarItem(selected = tab == "home", onClick = { tab = "home" }, icon = { Text("⌂") }, label = { Text("الرئيسية") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
+                NavigationBarItem(selected = tab == "quran", onClick = { tab = "quran" }, icon = { Text("۞") }, label = { Text("القرآن") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
+                NavigationBarItem(selected = tab == "azkar", onClick = { tab = "azkar" }, icon = { Text("✧") }, label = { Text("الأذكار") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
+                NavigationBarItem(selected = tab == "prayer", onClick = { tab = "prayer" }, icon = { Text("◷") }, label = { Text("الصلاة") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
             }
         }) { padding ->
             when (tab) {
