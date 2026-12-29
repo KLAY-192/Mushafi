@@ -113,7 +113,7 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
  var search by remember { mutableStateOf("") }
  var verses by remember { mutableStateOf<List<String>>(emptyList()) }
  var error by remember { mutableStateOf<String?>(null) }
- val paper=Color(0xFFF7F0DF); val ink=Color(0xFF242019)
+ val paper=Color(0xFFF7F5F0); val ink=Color(0xFF141416)
  LaunchedEffect(chosen) { if(chosen>0) try {
   val path="quran/"+chosen.toString().padStart(3,'0')+".txt"
   val loaded=context.assets.open(path).bufferedReader(Charsets.UTF_8).useLines { it.filter(String::isNotBlank).toList() }
@@ -143,7 +143,7 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
   } else {
    Text("آيات محفوظة: ${saved.count { it.startsWith("$chosen:") }} • اضغط مرتين للحفظ",color=Muted,modifier=Modifier.align(Alignment.End).padding(12.dp),fontSize=12.sp)
    if(error!=null) Text(error!!,color=Color.Red,modifier=Modifier.padding(20.dp))
-   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)).then(Modifier.padding(1.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
     itemsIndexed(verses) { i,v -> val key="$chosen:${i+1}"; val marked=key in saved
      Text(v+"  ﴿${i+1}﴾",Modifier.fillMaxWidth().combinedClickable(onClick={},onDoubleClick={onToggle(key)}).background(if(marked) Color(0x223B7A55) else Color.Transparent).padding(vertical=5.dp),color=if(marked) Color(0xFF276044) else ink,fontSize=23.sp,lineHeight=39.sp,textAlign=TextAlign.Center)
     }
