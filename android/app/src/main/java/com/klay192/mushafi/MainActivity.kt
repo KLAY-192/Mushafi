@@ -49,6 +49,7 @@ private fun MushafiApp() {
                 NavigationBarItem(selected = tab == "quran", onClick = { tab = "quran" }, icon = { Text("۞") }, label = { Text("القرآن") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
                 NavigationBarItem(selected = tab == "azkar", onClick = { tab = "azkar" }, icon = { Text("✧") }, label = { Text("الأذكار") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
                 NavigationBarItem(selected = tab == "prayer", onClick = { tab = "prayer" }, icon = { Text("◷") }, label = { Text("الصلاة") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
+                NavigationBarItem(selected = tab == "report", onClick = { tab = "report" }, icon = { Text("!") }, label = { Text("بلاغ") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldLight, selectedTextColor = GoldLight, indicatorColor = Color(0xFF332A1B), unselectedIconColor = Muted, unselectedTextColor = Muted))
             }
         }) { padding ->
             when (tab) {
@@ -59,6 +60,7 @@ private fun MushafiApp() {
                 }, Modifier.padding(padding))
                 "azkar" -> AzkarScreen(Modifier.padding(padding))
                 "prayer" -> PrayerSettingsScreen(Modifier.padding(padding))
+                "report" -> ReportProblemScreen(Modifier.padding(padding))
                 else -> MushafiHomeDashboard({ tab = "quran" }, { tab = "azkar" }, { tab = "prayer" }, Modifier.padding(padding))
             }
         }
