@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.Mushafi" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#DCB870</item>
+        <item name="android:navigationBarColor">#09090B</item>
+        <item name="android:statusBarColor">#09090B</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">#09090B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/mushafi_logo</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
