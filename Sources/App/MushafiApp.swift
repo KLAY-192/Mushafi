@@ -28,7 +28,7 @@ struct MushafiApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView()
-                .preferredColorScheme(nil)
+                .preferredColorScheme(.dark)
         }
     }
 }
