@@ -27,6 +27,9 @@ struct HomeView: View {
                             NavigationLink { NotificationsView() } label: {
                                 featureCard(title: "الإشعارات", subtitle: "الأذكار والنصائح والاختبار", symbol: "bell.badge.fill")
                             }
+                            NavigationLink { ReportProblemView() } label: {
+                                featureCard(title: "الإبلاغ عن مشكلة", subtitle: "أرسل ملاحظاتك لفريق مصحفي", symbol: "exclamationmark.bubble.fill")
+                            }
                         }
                         HStack {
                             Text("مصحفي • رفيق يومك")
