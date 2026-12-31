@@ -116,16 +116,19 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
  var search by remember { mutableStateOf("") }
  var verses by remember { mutableStateOf<List<String>>(emptyList()) }
  var error by remember { mutableStateOf<String?>(null) }
- val paper=Color(0xFFF7F5F0); val ink=Color(0xFF141416)
+ val silver=Color(0xFFC8C9CC)
+ val silverSoft=Color(0xFF85888E)
+ val ink=Color(0xFFF7F5F1)
  LaunchedEffect(chosen) { if(chosen>0) try {
   val path="quran/"+chosen.toString().padStart(3,'0')+".txt"
   val loaded=context.assets.open(path).bufferedReader(Charsets.UTF_8).useLines { it.filter(String::isNotBlank).toList() }
   check(loaded.size==surahCounts[chosen-1]); verses=loaded; error=null
  } catch(e:Exception) { verses=emptyList(); error="تعذر فتح سورة "+surahNames[chosen-1] } }
  Column(modifier.fillMaxSize().background(Black)) {
-  Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+  Row(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
    if(chosen>0) TextButton(onClick={chosen=0}) { Text("السور",color=Gold) }
-   Spacer(Modifier.weight(1f)); Text(if(chosen==0) "القرآن الكريم" else surahNames[chosen-1],color=GoldLight,fontSize=25.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.weight(1f))
+   Text(if(chosen==0) "القرآن الكريم" else "سورة "+surahNames[chosen-1],color=GoldLight,fontSize=23.sp,fontWeight=FontWeight.Bold)
   }
   if(chosen==0) {
    Text("١١٤ سورة • تعمل دون إنترنت",color=Muted,modifier=Modifier.align(Alignment.End).padding(horizontal=18.dp))
@@ -133,22 +136,51 @@ private fun QuranScreen(saved:Set<String>, onToggle:(String)->Unit, modifier:Mod
    val filtered=surahNames.mapIndexed { i,n -> i to n }.filter { (i,n) -> n.contains(search.trim(),ignoreCase=true) || (i+1).toString()==search.trim() }
    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
     itemsIndexed(filtered) { _, pair ->
-     val i=pair.first
-     val n=pair.second
+     val i=pair.first; val n=pair.second
      Card(Modifier.fillMaxWidth().clickable { chosen=i+1 },colors=CardDefaults.cardColors(containerColor=Surface)) {
-     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
-      Text("${surahCounts[i]} آية",color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f))
-      Column(horizontalAlignment=Alignment.End) { Text(n,color=GoldLight,fontSize=18.sp,fontWeight=FontWeight.SemiBold); Text("السورة ${i+1}",color=Muted,fontSize=11.sp) }
-      Spacer(Modifier.width(12.dp)); Text((i+1).toString(),color=Gold,fontWeight=FontWeight.Bold)
+      Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+       Text("${surahCounts[i]} آية",color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f))
+       Column(horizontalAlignment=Alignment.End) { Text(n,color=GoldLight,fontSize=18.sp,fontWeight=FontWeight.SemiBold); Text("السورة ${i+1}",color=Muted,fontSize=11.sp) }
+       Spacer(Modifier.width(12.dp)); Text((i+1).toString(),color=Gold,fontWeight=FontWeight.Bold)
+      }
      }
-    } }
+    }
    }
   } else {
-   Text("آيات محفوظة: ${saved.count { it.startsWith("$chosen:") }} • اضغط مرتين للحفظ",color=Muted,modifier=Modifier.align(Alignment.End).padding(12.dp),fontSize=12.sp)
-   if(error!=null) Text(error!!,color=Color.Red,modifier=Modifier.padding(20.dp))
-   else LazyColumn(Modifier.fillMaxSize().padding(8.dp).background(paper,RoundedCornerShape(10.dp)).border(1.dp, Color(0xFF6E737B), RoundedCornerShape(10.dp)),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-    itemsIndexed(verses) { i,v -> val key="$chosen:${i+1}"; val marked=key in saved
-     Text(v+"  ﴿${i+1}﴾",Modifier.fillMaxWidth().combinedClickable(onClick={},onDoubleClick={onToggle(key)}).background(if(marked) Color(0x223B7A55) else Color.Transparent).padding(vertical=5.dp),color=if(marked) Color(0xFF276044) else ink,fontSize=23.sp,lineHeight=39.sp,textAlign=TextAlign.Center)
+   Row(Modifier.fillMaxWidth().padding(horizontal=17.dp, vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
+    Text("القرآن الكريم",color=silver,fontSize=12.sp)
+    Spacer(Modifier.weight(1f))
+    Text("سُورَةُ "+surahNames[chosen-1],color=Color.White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+   }
+   Text("❖  ۞  ❖  ۞  ❖  ۞  ❖  ۞  ❖",color=silverSoft,fontSize=19.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+   Box(Modifier.fillMaxSize().padding(horizontal=7.dp, vertical=3.dp).border(2.dp,silver,RoundedCornerShape(2.dp)).padding(3.dp).border(1.dp,silverSoft,RoundedCornerShape(1.dp))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF050506)).padding(horizontal=12.dp, vertical=9.dp)) {
+     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+      Text("الجزء",color=silver,fontSize=11.sp)
+      Spacer(Modifier.weight(1f))
+      Text("سُورَةُ "+surahNames[chosen-1],color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Medium)
+     }
+     Text("❖ ❧ ❖ ❧ ❖ ❧ ❖ ❧ ❖",color=silverSoft,fontSize=16.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+     if(error!=null) {
+      Text(error!!,color=Color(0xFFFF7777),modifier=Modifier.padding(20.dp))
+     } else if(verses.isEmpty()) {
+      Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator(color=Gold) }
+     } else {
+      LazyColumn(Modifier.weight(1f).fillMaxWidth(),contentPadding=PaddingValues(horizontal=5.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+       itemsIndexed(verses) { i,v ->
+        val key="$chosen:${i+1}"; val marked=key in saved
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick={},onDoubleClick={onToggle(key)}).background(if(marked) Color(0x223B7A55) else Color.Transparent).padding(vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+         Text(v,color=if(marked) Color(0xFFB9D9C5) else ink,fontSize=22.sp,lineHeight=39.sp,textAlign=TextAlign.Center)
+         Spacer(Modifier.width(5.dp))
+         Box(Modifier.size(27.dp).border(1.dp,silverSoft,RoundedCornerShape(50)),contentAlignment=Alignment.Center) {
+          Text((i+1).toString(),color=silver,fontSize=10.sp)
+         }
+        }
+       }
+      }
+     }
+     Text("❖ ❧ ❖ ❧ ❖ ❧ ❖ ❧ ❖",color=silverSoft,fontSize=16.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+     Text("مُصْحَفِي  •  ${saved.count { it.startsWith("$chosen:") }} آية محفوظة",color=silver,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=4.dp),textAlign=TextAlign.Center)
     }
    }
   }
